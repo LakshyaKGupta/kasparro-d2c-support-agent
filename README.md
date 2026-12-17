@@ -28,7 +28,7 @@ flowchart LR
     H --> I[Pending human review]
 ```
 
-Python owns `ANSWER`, `ASK`, and `ESCALATE`, return eligibility, verified order facts, and deterministic validation. The model classifies and drafts only. A failed live provider call does not silently fall back to offline output.
+Python owns `ANSWER`, `ASK`, and `ESCALATE`, return eligibility, verified order facts, and deterministic validation. The model classifies and drafts only. Live calls use one bounded retry; if Gemini remains unavailable, the app offers a retry or an explicit Offline demo rerun of the same message.
 
 ## Run locally
 

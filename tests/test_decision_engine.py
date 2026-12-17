@@ -155,6 +155,35 @@ def test_tracking_status_mismatch_escalates(stores):
     assert any("status mismatch" in issue.lower() for issue in result.flags)
 
 
+def test_delivered_but_customer_did_not_receive_escalates(stores):
+    orders, policies = stores
+    delivered_order = orders.get_order("ORD004").model_copy(update={
+        "order_status": "Delivered",
+        "tracking_status": "Delivered",
+    })
+    result = decide(
+        classify(Intent.ORDER_TRACKING),
+        delivered_order,
+        policies.retrieve(Intent.ORDER_TRACKING),
+        "Tracking says delivered, but my parcel never arrived.",
+        as_of=date(2026, 12, 17),
+    )
+    assert result.action is Action.ESCALATE
+    assert "status mismatch" in result.flags[0].lower()
+
+
+def test_not_received_is_normal_while_order_is_still_in_transit(stores):
+    orders, policies = stores
+    result = decide(
+        classify(Intent.ORDER_TRACKING),
+        orders.get_order("ORD001"),
+        policies.retrieve(Intent.ORDER_TRACKING),
+        "My parcel has not arrived yet.",
+        as_of=date(2026, 12, 17),
+    )
+    assert result.action is Action.ANSWER
+
+
 def test_damage_report_outside_48_hours_escalates(stores):
     orders, policies = stores
     result = decide(

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from agent import GeminiProvider, OfflineProvider
+from agent import GeminiProvider, OfflineProvider, provider_failure_message
 from models import Action
 from order_store import OrderStore
 from policy_store import PolicyStore
@@ -29,6 +29,12 @@ def read_api_key() -> str | None:
 
 def load_cases() -> dict:
     return json.loads((ROOT / "test_cases.json").read_text(encoding="utf-8"))
+
+
+def select_offline_recovery() -> None:
+    """Switch providers before Streamlit instantiates the radio on rerun."""
+    st.session_state["processing_mode"] = "Offline demo"
+    st.session_state["run_offline_request"] = True
 
 
 st.markdown(
@@ -89,7 +95,7 @@ with st.sidebar:
     mode_options = ["Offline demo"]
     if api_key:
         mode_options.insert(0, "Live")
-    mode = st.radio("Processing mode", mode_options, index=0 if not api_key else 0)
+    mode = st.radio("Processing mode", mode_options, index=0, key="processing_mode")
     if mode == "Offline demo":
         st.info("Deterministic classifier and draft templates are active. No LLM call is made.")
         if not api_key:
@@ -151,7 +157,14 @@ with st.form("support_request", clear_on_submit=False):
     )
     submitted = st.form_submit_button("Analyze and draft", type="primary", use_container_width=True)
 
-if submitted:
+retry_requested = st.session_state.pop("retry_live_request", False)
+offline_requested = st.session_state.pop("run_offline_request", False)
+should_process = submitted or retry_requested or offline_requested
+if retry_requested or offline_requested:
+    message = st.session_state.get("customer_message", message)
+    order_id = st.session_state.get("order_number", order_id)
+
+if should_process:
     if not message.strip():
         st.error("Enter a customer message to continue.")
     else:
@@ -172,13 +185,20 @@ if submitted:
             st.session_state.pop("workflow_error", None)
         except Exception as exc:
             st.session_state.pop("workflow_result", None)
-            st.session_state["workflow_error"] = (
-                f"The selected provider did not complete the request ({type(exc).__name__}). "
-                "No draft was produced. Retry or select Offline demo mode."
-            )
+            st.session_state["workflow_error"] = provider_failure_message(exc)
 
 if st.session_state.get("workflow_error"):
     st.error(st.session_state["workflow_error"])
+    retry_col, offline_col = st.columns(2)
+    if mode == "Live" and api_key:
+        if retry_col.button("Retry Live request", use_container_width=True):
+            st.session_state["retry_live_request"] = True
+            st.rerun()
+    offline_col.button(
+        "Use Offline demo",
+        use_container_width=True,
+        on_click=select_offline_recovery,
+    )
 
 result: WorkflowResult | None = st.session_state.get("workflow_result")
 if result:

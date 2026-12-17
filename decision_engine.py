@@ -11,7 +11,6 @@ ORDER_REQUIRED_INTENTS = {
     Intent.ORDER_TRACKING,
     Intent.DELIVERY_FAILURE,
     Intent.RTO,
-    Intent.RTO,
     Intent.RETURN_REQUEST,
     Intent.EXCHANGE_REQUEST,
     Intent.REFUND_STATUS,
@@ -43,9 +42,18 @@ def detect_status_mismatch(message: str, order: Order | dict[str, Any] | None) -
         return False
     status = _value(order, "order_status", "").lower()
     text = message.lower()
-    says_delivered = bool(re.search(r"\b(delivered|received)\b", text))
-    disputes_receipt = any(term in text for term in ("never received", "not received", "didn't receive", "did not receive"))
-    return says_delivered and disputes_receipt and status != "delivered"
+    disputes_receipt = any(
+        term in text
+        for term in (
+            "never received", "not received", "didn't receive", "did not receive",
+            "haven't received", "have not received", "hasn't received", "has not received",
+            "never arrived", "hasn't arrived", "has not arrived",
+        )
+    )
+    asserts_delivery = bool(re.search(r"\b(delivered|received)\b", text))
+    if disputes_receipt:
+        return status == "delivered" or asserts_delivery and status != "delivered"
+    return asserts_delivery and status != "delivered"
 
 
 def decide(

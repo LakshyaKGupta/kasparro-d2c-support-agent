@@ -38,3 +38,17 @@ def test_brand_policy_page_shows_context_and_public_policy_source():
         "github.com/LakshyaKGupta/kasparro-d2c-support-agent/blob/main/policy.json" in item.value
         for item in app.markdown
     )
+
+
+def test_provider_error_can_reprocess_same_message_offline():
+    app = AppTest.from_file(str(APP), default_timeout=20).run()
+    app.session_state["workflow_error"] = "Gemini is temporarily unavailable (HTTP 503)."
+    app.session_state["customer_message"] = "Where is my order ORD001?"
+    app.run()
+
+    recovery = next(button for button in app.button if button.label == "Use Offline demo")
+    recovery.click().run()
+
+    assert not app.exception
+    assert any("Pending human review" in item.value for item in app.success)
+    assert "Where is my order ORD001?" in [item.value for item in app.text_area]

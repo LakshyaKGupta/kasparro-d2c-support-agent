@@ -32,6 +32,29 @@ class SupportProvider(Protocol):
     ) -> DraftOutput: ...
 
 
+def provider_failure_message(error: Exception) -> str:
+    """Return a safe recovery hint without exposing provider response bodies."""
+    status = getattr(error, "code", None) or getattr(error, "status_code", None)
+    if status is None:
+        status = getattr(getattr(error, "response", None), "status_code", None)
+    try:
+        status = int(status)
+    except (TypeError, ValueError):
+        status = None
+
+    if status in {500, 502, 503, 504, 529}:
+        return f"Gemini is temporarily unavailable (HTTP {status}). No draft was created. Retry Live or use Offline demo."
+    if status == 429:
+        return "Gemini rate limit reached (HTTP 429). No draft was created. Wait and retry, or use Offline demo."
+    if status in {401, 403}:
+        return f"Gemini rejected the configured credentials (HTTP {status}). No draft was created. Check the key in your local environment."
+    if status == 404:
+        return "The configured Gemini model was not found (HTTP 404). No draft was created. Check GEMINI_MODEL."
+    if "timeout" in type(error).__name__.lower():
+        return "Gemini timed out before producing a draft. Retry Live or use Offline demo."
+    return f"The selected provider failed ({type(error).__name__}). No draft was created. Retry or use Offline demo."
+
+
 def resolve_order_id(message: str, provided_order_id: str | None) -> tuple[str | None, bool]:
     extracted = ORDER_ID_PATTERN.findall(message)
     message_ids = list(dict.fromkeys(value.upper() for value in extracted))
@@ -72,6 +95,8 @@ def _infer_intent(text: str) -> Intent | None:
     if any(term in text for term in ("rto", "returning to seller", "back to seller")):
         return Intent.RTO
     if any(term in text for term in ("delivery agent", "failed delivery", "didn't deliver", "did not deliver", "delivery attempt")):
+        return Intent.DELIVERY_FAILURE
+    if any(term in text for term in ("never arrived", "hasn't arrived", "has not arrived", "not arrived yet")):
         return Intent.DELIVERY_FAILURE
     if any(term in text for term in ("broken", "damaged", "cracked", "shattered", "arrived in pieces", "shock", "burn")):
         return Intent.DAMAGED_PRODUCT
@@ -126,7 +151,16 @@ class GeminiProvider:
         from google import genai
         from google.genai import types
 
-        self.client = genai.Client(api_key=key)
+        self.client = genai.Client(
+            api_key=key,
+            http_options=types.HttpOptions(
+                retry_options=types.HttpRetryOptions(
+                    attempts=2,
+                    initial_delay=0.5,
+                    max_delay=2.0,
+                )
+            ),
+        )
         self._types = types
         self.model = model or MODEL_NAME
         self.usage: dict[str, int] = {

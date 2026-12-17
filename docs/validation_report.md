@@ -14,12 +14,12 @@
 | Golden cases passed | 14/14 | 14/14 | 14/14 |
 | Pass rate | 100% | 100% | 100% |
 | Decision accuracy | 100% | 100% | 100% |
-| Average latency per case | 0.275 ms | 0.127 ms | 0.129 ms |
+| Average latency per case | 0.257 ms | 0.163 ms | 0.123 ms |
 | Estimated Gemini cost | Unavailable | Unavailable | Unavailable |
 
 - **Decision stability:** 100% across the three repeated offline runs.
 - **Negative controls:** 2/2 rejected.
-- **Automated tests:** 26 passed, including the Brand & policy page.
+- **Automated tests:** 32 passed, including provider-failure recovery and decision mismatch regressions.
 - **Streamlit smoke test:** Local health endpoint returned HTTP 200.
 - **Average programmatic rubric score:** 95.71/100 across golden cases. Individual scores were 92 or 96.
 
@@ -43,15 +43,25 @@ The evaluator rejected:
 - **Gemini usage:** 3 calls; 1,089 input tokens; 253 output tokens; 0 thinking tokens.
 - **Draft latency:** 4,492 ms.
 
-This is one interactive smoke run, not a live repeat-run or golden-suite result. A later attempt to run the full 14-case suite three times with the Live judge stopped on Gemini's `503 UNAVAILABLE` high-demand response before completing the first case. The failure is recorded rather than counted as a pass. Earlier probes of `gemini-3.8-flash` and `gemini-3.7-flash` also returned 503; a prior `gemini-2.5-flash` sample workflow succeeded, and that remains the project default. API cost was not calculated.
+### Latest Live smoke run
+
+- **Scenario:** Prepaid order tracking (`ORD001`)
+- **Model:** `gemini-2.5-flash`
+- **Result:** `ANSWER`; deterministic validation passed; UI score 92/100; pending human review.
+- **Gemini usage:** 3 calls; 1,065 input tokens; 263 output tokens; 0 thinking tokens.
+- **Draft latency:** 28,782 ms.
+
+This is still one case, not a repeated live regression result. A separate attempt to run the full 14-case suite three times with the Live judge stopped on Gemini's `503 UNAVAILABLE` high-demand response before completing the first case. The failure is recorded rather than counted as a pass. The provider now uses a bounded retry and exposes an explicit retry or offline recovery action. API cost was not calculated.
 
 ## Failure and fix
 
 The first golden-suite run misclassified “I received my lamp yesterday and want to return it” because the offline classifier recognized “return my” and “return this,” but not “return it.” The classifier gained “return it” and “return the” patterns, and the golden regression then passed. All three recorded repeat runs subsequently passed 14/14 cases.
 
+A logic review found that a “tracking says delivered, but I never received it” complaint was escalated only when the order was *not* recorded as delivered. The mismatch rule now escalates both directions of disagreement and treats a not-yet-arrived parcel as normal while tracking remains in transit. Added regression cases cover these paths.
+
 ## Limitations
 
-- The full 14-case, three-run live Gemini suite did not complete because of the provider 503 response. Only the one-off smoke case above exercised live classification, drafting, and rubric evaluation end to end.
+- The full 14-case, three-run live Gemini suite did not complete because of the provider 503 response. The two one-off smoke cases above exercised live classification, drafting, and rubric evaluation end to end.
 - Offline latency figures measure only local deterministic processing; they are not comparable to model latency.
 - Cost is unavailable; token counts are recorded only for the single live smoke case above.
 - Damage fixtures contain delivery dates without timestamps. The app requests photos and routes older cases for review, but a human must verify the exact 48-hour window.
