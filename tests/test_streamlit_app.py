@@ -52,3 +52,23 @@ def test_provider_error_can_reprocess_same_message_offline():
     assert not app.exception
     assert any("Pending human review" in item.value for item in app.success)
     assert "Where is my order ORD001?" in [item.value for item in app.text_area]
+
+
+def test_changing_sample_replaces_customer_message_and_order_number():
+    app = AppTest.from_file(str(APP), default_timeout=20).run()
+    app.selectbox[0].set_value("Return within 7 days").run()
+
+    assert app.text_area[0].value == "I received my lamp yesterday and want to return it. ORD004"
+    assert app.text_input[0].value == ""
+
+
+def test_changing_sample_replaces_message_and_clears_previous_result():
+    app = AppTest.from_file(str(APP), default_timeout=20).run()
+    app.text_area[0].set_value("Where is my order ORD001?")
+    app.button[0].click().run()
+    assert any('aria-label="Customer-facing draft"' in item.value for item in app.markdown)
+
+    app.selectbox[0].set_value("Return within 7 days").run()
+
+    assert app.text_area[0].value == "I received my lamp yesterday and want to return it. ORD004"
+    assert not any('aria-label="Customer-facing draft"' in item.value for item in app.markdown)

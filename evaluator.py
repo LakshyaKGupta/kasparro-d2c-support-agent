@@ -291,6 +291,19 @@ def _check_verified_order_claims(draft: str, order: Order | dict[str, Any], know
     if re.search(r"\byour\s+prepaid\s+(?:order|payment)\b", text) and payment_method != "prepaid":
         issues.append("Draft describes the verified order as prepaid when the order record does not.")
 
+    asserted_refund_methods = {
+        "bank transfer": "bank transfer",
+        "store credit": "store credit",
+    }
+    refund_method = str(_value(order, "refund_method", "") or "").strip().lower()
+    for phrase, expected_method in asserted_refund_methods.items():
+        if re.search(rf"\b(?:completed|issued|sent|processed)\b.{{0,35}}\b(?:via|through|by)\s+{re.escape(phrase)}\b", text):
+            if refund_method != expected_method:
+                issues.append(
+                    f"Draft claims completed refund method '{expected_method}' not present in the order record."
+                )
+                break
+
     refund_status = str(_value(order, "refund_status", "")).lower()
     for status in ("completed", "pending", "initiated", "failed"):
         if re.search(rf"\brefund\b.{{0,35}}\b{status}\b", text) and status not in refund_status:

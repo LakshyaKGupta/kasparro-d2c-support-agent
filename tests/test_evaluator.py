@@ -106,3 +106,48 @@ def test_rubric_uses_exact_weighted_formula():
         "tone_concision": 4,
     })
     assert score == 94
+
+
+def test_rejects_completed_refund_method_missing_from_order_record():
+    classification, decision, order, policy = context()
+    cod_policy = {
+        "policy_id": "cod-refunds",
+        "group": "cod_refund_method",
+        "name": "COD refund method",
+        "text": "For COD orders, a refund may be issued as store credit or bank transfer after verification.",
+        "source_id": "UrbanNest fictional policy v1",
+        "retrieved_at": "2026-12-17",
+    }
+    cod_order = {**order, "payment_method": "COD", "refund_method": None}
+    report = evaluate_draft(
+        "Your COD refund has been completed via bank transfer.",
+        classification,
+        decision,
+        cod_order,
+        [*policy, cod_policy],
+    )
+
+    assert not report.passed
+    assert any("refund method" in claim.lower() for claim in report.unsupported_claims)
+
+
+def test_accepts_completed_refund_method_when_order_record_supports_it():
+    classification, decision, order, policy = context()
+    cod_policy = {
+        "policy_id": "cod-refunds",
+        "group": "cod_refund_method",
+        "name": "COD refund method",
+        "text": "For COD orders, a refund may be issued as store credit or bank transfer after verification.",
+        "source_id": "UrbanNest fictional policy v1",
+        "retrieved_at": "2026-12-17",
+    }
+    cod_order = {**order, "payment_method": "COD", "refund_method": "Bank transfer"}
+    report = evaluate_draft(
+        "Your COD refund has been completed via bank transfer.",
+        classification,
+        decision,
+        cod_order,
+        [*policy, cod_policy],
+    )
+
+    assert report.passed

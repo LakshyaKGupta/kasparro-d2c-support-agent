@@ -55,3 +55,20 @@ def test_both_negative_controls_are_rejected():
     for control in suite["negative_controls"]:
         report = evaluate_draft(control["draft"], classification, decision, order, evidence)
         assert not report.passed, control["control_id"]
+
+
+def test_hypothetical_cod_return_separates_policy_from_completed_order_status():
+    orders = OrderStore.from_file(ROOT / "mock_orders.json")
+    policies = PolicyStore.from_file(ROOT / "policy.json")
+    result = process_message(
+        "If I return this COD order, how will I get my refund? ORD006",
+        order_store=orders,
+        policy_store=policies,
+        provider=OfflineProvider(),
+        as_of=date(2026, 12, 17),
+    )
+
+    assert "may be issued as store credit or bank transfer after verification" in result.draft.draft
+    assert "already" in result.draft.draft.lower()
+    assert "bank transfer" in result.draft.draft.lower()
+    assert result.validation.passed

@@ -10,7 +10,8 @@ The system checks a customer message against a small policy snapshot and read-on
 - Python-owned policy decisions; Gemini cannot approve a return or choose the final action.
 - Traceable policy evidence and order facts from local JSON sources.
 - A browsable **Brand & policy** page with the fictional brand context, every policy rule, source link, and retrieval date.
-- Deterministic checks for unsupported claims, sensitive-data requests, policy conflicts, and escalation rules.
+- Deterministic checks for unsupported claims (including refund methods), sensitive-data requests, policy conflicts, and escalation rules.
+- Scenario changes clear prior decisions and drafts so results cannot be confused with new input.
 - A human-review boundary with no send, refund, cancellation, or order-write operation.
 
 ## Workflow
@@ -73,15 +74,16 @@ That command makes up to 126 model calls. Review the output and your account's u
 
 | Check | Observed result |
 | --- | --- |
-| Automated tests | 25 passed |
+| Automated tests | 37 passed |
 | Offline golden suite | 14/14 in each of 3 runs; 100% decision stability |
 | Negative controls | 2/2 rejected |
-| One live smoke case | `ORD004`, `ANSWER`, validation pass, 92/100 UI score |
-| Live model usage | `gemini-2.5-flash`; 3 calls; 1,089 input and 253 output tokens |
-| Live draft latency | 4,492 ms |
+| Live scenario review | 7 distinct requests; `ANSWER`, `ASK`, and `ESCALATE` paths all exercised; see validation report |
+| Latest Live regression | Hypothetical COD return (`ORD006`) → `ANSWER`, validation pass, 92/100 |
+| Latest Live model usage | `gemini-2.5-flash`; 3 calls; 1,551 input and 241 output tokens |
+| Latest Live draft latency | 15,718 ms |
 | API cost | Not measured |
 
-The live result is one interactive sample, not a live repeat-run or full golden-suite result. Offline latency and rubric scores are reported separately and are not model performance claims. See [`docs/validation_report.md`](docs/validation_report.md) for methodology, failure/fix history, and limitations.
+The Live scenarios are individual interactive checks, not a repeated Live accuracy estimate or full golden-suite result. Offline latency and rubric scores are reported separately and are not model performance claims. See [`docs/validation_report.md`](docs/validation_report.md) for methodology, failure/fix history, and limitations.
 
 ## Assignment materials
 

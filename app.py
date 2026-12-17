@@ -138,6 +138,10 @@ current_case = case_by_name.get(selected_sample)
 current_message = current_case["message"] if current_case else ""
 current_order = current_case.get("order_id", "") if current_case else ""
 if st.session_state.get("last_sample") != selected_sample:
+    if "last_sample" in st.session_state:
+        st.session_state.pop("workflow_result", None)
+        st.session_state.pop("workflow_error", None)
+        st.session_state["review_marked"] = False
     st.session_state["customer_message"] = current_message
     st.session_state["order_number"] = current_order or ""
     st.session_state["last_sample"] = selected_sample
@@ -225,6 +229,7 @@ if result:
                 "delivery_date": result.order.delivery_date,
                 "amount": f"₹{result.order.amount:,}",
                 "refund_status": result.order.refund_status,
+                "refund_method": result.order.refund_method,
                 "mock_data": result.order.mock_data,
             })
         elif result.classification.intent.value not in {"policy_inquiry", "complaint_escalation"}:
