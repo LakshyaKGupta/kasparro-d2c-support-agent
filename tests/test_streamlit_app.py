@@ -1,0 +1,23 @@
+from pathlib import Path
+
+from streamlit.testing.v1 import AppTest
+
+APP = Path(__file__).resolve().parents[1] / "app.py"
+
+
+def test_streamlit_app_runs_offline_demo_without_exceptions():
+    app = AppTest.from_file(str(APP), default_timeout=20).run()
+    assert not app.exception
+    assert [item.label for item in app.text_area] == ["Customer message"]
+    assert app.button[0].label == "Analyze and draft"
+
+    app.text_area[0].set_value("Where is my order ORD001?")
+    app.button[0].click().run()
+
+    assert not app.exception
+    assert [item.label for item in app.text_area] == ["Customer message", "Customer-facing draft"]
+    assert "Pending human review" in [item.value for item in app.success]
+    assert [button.label for button in app.button] == ["Analyze and draft", "Mark reviewed — do not send"]
+    app.button[1].click().run()
+    assert not app.exception
+    assert any("Reviewed locally. No customer communication was sent." in item.value for item in app.info)

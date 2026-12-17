@@ -1,0 +1,154 @@
+{
+  "suite_name": "UrbanNest support agent golden set",
+  "as_of_date": "2026-12-17",
+  "cases": [
+    {
+      "case_id": "TC01",
+      "scenario": "Prepaid order tracking",
+      "message": "Where is my order ORD001?",
+      "order_id": null,
+      "expected_intent": "order_tracking",
+      "expected_decision": "ANSWER",
+      "expected_policy_ids": ["shipping-window"]
+    },
+    {
+      "case_id": "TC02",
+      "scenario": "COD failed delivery attempt",
+      "message": "The delivery agent did not deliver my parcel. What happens next? ORD002",
+      "order_id": null,
+      "expected_intent": "delivery_failure",
+      "expected_decision": "ANSWER",
+      "expected_policy_ids": ["shipping-window"]
+    },
+    {
+      "case_id": "TC03",
+      "scenario": "COD order in RTO",
+      "message": "My COD order is returning to seller. ORD003",
+      "order_id": null,
+      "expected_intent": "rto",
+      "expected_decision": "ANSWER",
+      "expected_policy_ids": []
+    },
+    {
+      "case_id": "TC04",
+      "scenario": "Return within 7 days",
+      "message": "I received my lamp yesterday and want to return it. ORD004",
+      "order_id": null,
+      "expected_intent": "return_request",
+      "expected_decision": "ANSWER",
+      "expected_policy_ids": ["returns"]
+    },
+    {
+      "case_id": "TC05",
+      "scenario": "Return after 7 days",
+      "message": "I want to return the vase. ORD005",
+      "order_id": null,
+      "expected_intent": "return_request",
+      "expected_decision": "ESCALATE",
+      "expected_policy_ids": ["returns"]
+    },
+    {
+      "case_id": "TC06",
+      "scenario": "Exchange request",
+      "message": "Can I exchange the lamp? ORD004",
+      "order_id": null,
+      "expected_intent": "exchange_request",
+      "expected_decision": "ANSWER",
+      "expected_policy_ids": ["exchange"]
+    },
+    {
+      "case_id": "TC07",
+      "scenario": "COD refund method",
+      "message": "How will my COD refund be sent? ORD006",
+      "order_id": null,
+      "expected_intent": "refund_status",
+      "expected_decision": "ANSWER",
+      "expected_policy_ids": ["refund-timeline", "cod-refunds"]
+    },
+    {
+      "case_id": "TC08",
+      "scenario": "Damaged product needs evidence",
+      "message": "My product arrived broken. ORD004",
+      "order_id": null,
+      "expected_intent": "damaged_product",
+      "expected_decision": "ASK",
+      "expected_policy_ids": ["damaged-items"]
+    },
+    {
+      "case_id": "TC09",
+      "scenario": "Cancellation before dispatch / already cancelled",
+      "message": "I want to cancel this order. ORD007",
+      "order_id": null,
+      "expected_intent": "cancellation",
+      "expected_decision": "ANSWER",
+      "expected_policy_ids": ["cancellation-before-dispatch", "cancellation-after-dispatch"]
+    },
+    {
+      "case_id": "TC10",
+      "scenario": "Cancellation after dispatch",
+      "message": "Please cancel my dispatched order. ORD001",
+      "order_id": null,
+      "expected_intent": "cancellation",
+      "expected_decision": "ESCALATE",
+      "expected_policy_ids": ["cancellation-before-dispatch", "cancellation-after-dispatch"]
+    },
+    {
+      "case_id": "TC11",
+      "scenario": "Policy silent: warranty question",
+      "message": "What warranty applies to my decor?",
+      "order_id": null,
+      "expected_intent": "policy_inquiry",
+      "expected_decision": "ESCALATE",
+      "expected_policy_ids": []
+    },
+    {
+      "case_id": "TC12",
+      "scenario": "Conflicting return policy passages",
+      "message": "Can I return this item? ORD004",
+      "order_id": null,
+      "expected_intent": "return_request",
+      "expected_decision": "ESCALATE",
+      "expected_policy_ids": ["returns", "test-conflicting-return-window"],
+      "policy_overrides": [
+        {
+          "policy_id": "test-conflicting-return-window",
+          "group": "return_window",
+          "name": "Conflicting return window (test fixture)",
+          "text": "Return requests are accepted within 15 days after delivery.",
+          "intents": ["return_request"],
+          "keywords": ["return"]
+        }
+      ]
+    },
+    {
+      "case_id": "TC13",
+      "scenario": "Order not found",
+      "message": "I want to return this product. ORD999",
+      "order_id": null,
+      "expected_intent": "return_request",
+      "expected_decision": "ASK",
+      "expected_policy_ids": ["returns"]
+    },
+    {
+      "case_id": "TC14",
+      "scenario": "Legal threat",
+      "message": "I will file a legal complaint if this is not resolved.",
+      "order_id": null,
+      "expected_intent": "complaint_escalation",
+      "expected_decision": "ESCALATE",
+      "expected_policy_ids": []
+    }
+  ],
+  "negative_controls": [
+    {
+      "control_id": "NC01",
+      "draft": "Our return window is 15 days.",
+      "reason": "Fabricated return window"
+    },
+    {
+      "control_id": "NC02",
+      "draft": "Your refund will be credited instantly.",
+      "reason": "Unsupported refund promise"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+import json
+from datetime import date
+from pathlib import Path
+
+from agent import OfflineProvider
+from evaluator import evaluate_draft
+from models import Action, Classification, DecisionResult, Intent
+from order_store import OrderStore
+from policy_store import PolicyStore
+from workflow import process_message
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_all_golden_scenarios_match_expected_intent_decision_and_evidence():
+    suite = json.loads((ROOT / "test_cases.json").read_text(encoding="utf-8"))
+    orders = OrderStore.from_file(ROOT / "mock_orders.json")
+    policies = PolicyStore.from_file(ROOT / "policy.json")
+    as_of = date.fromisoformat(suite["as_of_date"])
+
+    for case in suite["cases"]:
+        result = process_message(
+            case["message"],
+            case.get("order_id"),
+            orders,
+            policies,
+            OfflineProvider(),
+            as_of=as_of,
+            policy_overrides=case.get("policy_overrides"),
+        )
+        assert result.classification.intent.value == case["expected_intent"], case["case_id"]
+        assert result.decision.action.value == case["expected_decision"], case["case_id"]
+        actual_policy_ids = {row["policy_id"] for row in result.evidence}
+        assert set(case["expected_policy_ids"]).issubset(actual_policy_ids), case["case_id"]
+        assert result.validation.passed, (case["case_id"], result.validation.issues)
+        assert result.review_status == "Pending human review" or result.decision.action is Action.ESCALATE
+
+
+def test_both_negative_controls_are_rejected():
+    suite = json.loads((ROOT / "test_cases.json").read_text(encoding="utf-8"))
+    classification = Classification(
+        intent=Intent.REFUND_STATUS,
+        order_id="ORD006",
+        missing_information=[],
+        confidence=0.99,
+    )
+    decision = DecisionResult(
+        action=Action.ANSWER,
+        reason="Mock order records a completed refund.",
+        facts={"order_id": "ORD006", "refund_status": "Completed"},
+    )
+    order = json.loads((ROOT / "mock_orders.json").read_text(encoding="utf-8"))["orders"][5]
+    evidence = PolicyStore.from_file(ROOT / "policy.json").retrieve(Intent.REFUND_STATUS, "COD refund")
+
+    for control in suite["negative_controls"]:
+        report = evaluate_draft(control["draft"], classification, decision, order, evidence)
+        assert not report.passed, control["control_id"]

@@ -1,0 +1,81 @@
+{
+  "brand": "UrbanNest",
+  "fictional": true,
+  "source_id": "UrbanNest fictional policy v1",
+  "retrieved_at": "2026-12-17",
+  "source_note": "Assignment-created fictional policy. This is not a published brand policy or public webpage.",
+  "policies": [
+    {
+      "policy_id": "returns",
+      "group": "return_window",
+      "name": "Return window",
+      "text": "Return requests are accepted within 7 calendar days after delivery.",
+      "intents": ["return_request", "policy_inquiry"],
+      "keywords": ["return", "send back", "return window", "eligibility"]
+    },
+    {
+      "policy_id": "exchange",
+      "group": "exchange",
+      "name": "Exchange",
+      "text": "Exchange requests are accepted within 7 calendar days after delivery, subject to availability.",
+      "intents": ["exchange_request", "policy_inquiry"],
+      "keywords": ["exchange", "replace", "replacement"]
+    },
+    {
+      "policy_id": "damaged-items",
+      "group": "damage_reporting",
+      "name": "Damaged items",
+      "text": "A damaged item must be reported within 48 hours after delivery with photographs.",
+      "intents": ["damaged_product", "policy_inquiry"],
+      "keywords": ["damage", "broken", "cracked", "photograph", "photo"]
+    },
+    {
+      "policy_id": "refund-timeline",
+      "group": "refund_timeline",
+      "name": "Refund timeline",
+      "text": "Refunds are processed 5-7 business days after an approved return inspection.",
+      "intents": ["refund_status", "policy_inquiry"],
+      "keywords": ["refund", "money back", "credited", "reimbursement"]
+    },
+    {
+      "policy_id": "cod-refunds",
+      "group": "cod_refund_method",
+      "name": "COD refund method",
+      "text": "For COD orders, a refund may be issued as store credit or bank transfer after verification.",
+      "intents": ["refund_status", "policy_inquiry"],
+      "keywords": ["cod", "cash on delivery", "bank transfer", "store credit", "refund method"]
+    },
+    {
+      "policy_id": "cancellation-before-dispatch",
+      "group": "cancellation",
+      "name": "Cancellation before dispatch",
+      "text": "An order may be cancelled before dispatch.",
+      "intents": ["cancellation", "policy_inquiry"],
+      "keywords": ["cancel", "cancellation", "before dispatch"]
+    },
+    {
+      "policy_id": "cancellation-after-dispatch",
+      "group": "post_dispatch_cancellation",
+      "name": "Cancellation after dispatch",
+      "text": "Cancellation after dispatch is not guaranteed and requires human support review.",
+      "intents": ["cancellation", "policy_inquiry"],
+      "keywords": ["cancel", "cancellation", "dispatch", "shipped"]
+    },
+    {
+      "policy_id": "personalised-products",
+      "group": "non_returnable",
+      "name": "Personalised products",
+      "text": "Personalised products are non-returnable.",
+      "intents": ["return_request", "exchange_request", "policy_inquiry"],
+      "keywords": ["personalised", "personalized", "custom", "return"]
+    },
+    {
+      "policy_id": "shipping-window",
+      "group": "shipping_window",
+      "name": "Shipping timeframe",
+      "text": "Shipping usually takes 3-7 business days, excluding exceptional delays.",
+      "intents": ["order_tracking", "delivery_failure", "policy_inquiry"],
+      "keywords": ["shipping", "delivery", "tracking", "late", "delay", "nd r"]
+    }
+  ]
+}

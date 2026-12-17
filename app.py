@@ -1,0 +1,223 @@
+"""Streamlit review console for the UrbanNest support-agent assignment."""
+
+import json
+import os
+from pathlib import Path
+
+import streamlit as st
+
+from agent import GeminiProvider, OfflineProvider
+from models import Action
+from order_store import OrderStore
+from policy_store import PolicyStore
+from workflow import WorkflowResult, process_message
+
+ROOT = Path(__file__).resolve().parent
+st.set_page_config(page_title="UrbanNest Support Review", page_icon="▦", layout="wide")
+
+
+def read_api_key() -> str | None:
+    key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+    if key:
+        return key
+    try:
+        return st.secrets.get("GEMINI_API_KEY") or st.secrets.get("GOOGLE_API_KEY")
+    except (FileNotFoundError, AttributeError):
+        return None
+
+
+def load_cases() -> dict:
+    return json.loads((ROOT / "test_cases.json").read_text(encoding="utf-8"))
+
+
+st.markdown(
+    """
+    <style>
+    .block-container { max-width: 1180px; padding-top: 2rem; padding-bottom: 3rem; }
+    [data-testid="stAppViewContainer"] { background: #f7f7f4; }
+    [data-testid="stHeader"] { background: transparent; }
+    .brandline { color: #315b49; font-size: .78rem; letter-spacing: .14em; font-weight: 700; text-transform: uppercase; }
+    .subtle { color: #66736c; }
+    .result-card { border: 1px solid #e5e8e2; border-radius: 14px; padding: 1.1rem 1.2rem; background: #fff; }
+    .notice { background: #edf3ee; border-left: 4px solid #315b49; border-radius: 5px; padding: .75rem 1rem; color: #294b3c; }
+    div[data-testid="stMetric"] { background: white; border: 1px solid #e5e8e2; padding: 1rem; border-radius: 12px; }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.markdown('<div class="brandline">UrbanNest · Support operations</div>', unsafe_allow_html=True)
+st.title("Draft review")
+st.caption("Evidence-backed customer support drafts. Every outcome stays in this review workspace.")
+st.markdown(
+    '<div class="notice"><strong>Demo workspace</strong> · Mock orders and fictional policy only · Nothing is sent and no order is changed</div>',
+    unsafe_allow_html=True,
+)
+
+api_key = read_api_key()
+case_file = load_cases()
+case_by_name = {case["scenario"]: case for case in case_file["cases"]}
+sample_options = ["Custom message", *case_by_name.keys()]
+
+with st.sidebar:
+    st.markdown("### Workspace")
+    mode_options = ["Offline demo"]
+    if api_key:
+        mode_options.insert(0, "Live Gemini")
+    mode = st.radio("Processing mode", mode_options, index=0 if not api_key else 0)
+    if mode == "Offline demo":
+        st.info("Deterministic classifier and draft templates are active. No LLM call is made.")
+        if not api_key:
+            st.caption("To enable Gemini, set GEMINI_API_KEY (or GOOGLE_API_KEY) and restart the app.")
+    else:
+        st.success("Gemini credentials detected. The API key value is never displayed.")
+        st.caption(f"Model: {os.getenv('GEMINI_MODEL', 'gemini-2.5-flash')}")
+    st.divider()
+    st.markdown("### Assignment assumptions")
+    st.caption("High-value review threshold: ₹10,000")
+    st.caption("Evaluation date: 17 Dec 2026")
+    st.caption("Policy snapshot: fictional, created 17 Dec 2026")
+
+selected_sample = st.selectbox("Load a sample scenario", sample_options)
+current_case = case_by_name.get(selected_sample)
+current_message = current_case["message"] if current_case else ""
+current_order = current_case.get("order_id", "") if current_case else ""
+if st.session_state.get("last_sample") != selected_sample:
+    st.session_state["customer_message"] = current_message
+    st.session_state["order_number"] = current_order or ""
+    st.session_state["last_sample"] = selected_sample
+
+with st.form("support_request", clear_on_submit=False):
+    message = st.text_area(
+        "Customer message",
+        key="customer_message",
+        height=125,
+        placeholder="Paste the customer's message here…",
+    )
+    order_id = st.text_input(
+        "Order number (optional)",
+        key="order_number",
+        placeholder="e.g. ORD004",
+        help="The message may also include an order number. Conflicting IDs require clarification.",
+    )
+    submitted = st.form_submit_button("Analyze and draft", type="primary", use_container_width=True)
+
+if submitted:
+    if not message.strip():
+        st.error("Enter a customer message to continue.")
+    else:
+        try:
+            provider = GeminiProvider(api_key=api_key) if mode == "Live Gemini" and api_key else OfflineProvider()
+            orders = OrderStore.from_file(ROOT / "mock_orders.json")
+            policies = PolicyStore.from_file(ROOT / "policy.json")
+            st.session_state["workflow_result"] = process_message(
+                message=message.strip(),
+                provided_order_id=order_id or None,
+                order_store=orders,
+                policy_store=policies,
+                provider=provider,
+                use_gemini_judge=(mode == "Live Gemini"),
+                policy_overrides=(current_case or {}).get("policy_overrides"),
+            )
+            st.session_state["review_marked"] = False
+            st.session_state.pop("workflow_error", None)
+        except Exception as exc:
+            st.session_state.pop("workflow_result", None)
+            st.session_state["workflow_error"] = (
+                f"The selected provider did not complete the request ({type(exc).__name__}). "
+                "No draft was produced. Retry or select Offline demo mode."
+            )
+
+if st.session_state.get("workflow_error"):
+    st.error(st.session_state["workflow_error"])
+
+result: WorkflowResult | None = st.session_state.get("workflow_result")
+if result:
+    st.divider()
+    left, right = st.columns([1.05, 1.2], gap="large")
+    with left:
+        st.markdown("#### Decision and verified context")
+        decision_color = {
+            Action.ANSWER: "🟢",
+            Action.ASK: "🟡",
+            Action.ESCALATE: "🔴",
+        }[result.decision.action]
+        st.subheader(f"{decision_color} {result.decision.action.value}")
+        st.caption(result.decision.reason)
+        st.metric("Intent", result.classification.intent.value.replace("_", " ").title())
+        st.metric("Classifier confidence", f"{result.classification.confidence:.0%}")
+        if result.order:
+            st.markdown("**Mock order lookup**")
+            st.json({
+                "order_id": result.order.order_id,
+                "payment_method": result.order.payment_method,
+                "order_status": result.order.order_status,
+                "tracking_status": result.order.tracking_status,
+                "delivery_date": result.order.delivery_date,
+                "amount": f"₹{result.order.amount:,}",
+                "refund_status": result.order.refund_status,
+                "mock_data": result.order.mock_data,
+            })
+        elif result.classification.intent.value not in {"policy_inquiry", "complaint_escalation"}:
+            st.info("No verified order was found for this request.")
+
+    with right:
+        st.markdown("#### Policy evidence")
+        if result.evidence:
+            for evidence in result.evidence:
+                with st.expander(f"{evidence['name']} · {evidence['policy_id']}", expanded=True):
+                    st.write(evidence["text"])
+                    st.caption(f"Source: {evidence['source_id']} · Retrieved: {evidence['retrieved_at']}")
+        else:
+            st.warning("No supporting policy passage was found for this question.")
+
+    st.markdown("#### Draft reply")
+    st.text_area("Customer-facing draft", value=result.draft.draft, height=125, disabled=True, label_visibility="collapsed")
+    st.caption("This is a draft for review. It has not been sent.")
+
+    metric_cols = st.columns(4)
+    metric_cols[0].metric("Validation", "PASS" if result.validation.passed else "BLOCKED")
+    metric_cols[1].metric("Weighted score", f"{result.validation.overall_score}/100")
+    metric_cols[2].metric("Draft latency", f"{result.latency_ms:.0f} ms")
+    if result.usage:
+        metric_cols[3].metric("Gemini calls", str(result.usage.get("calls", 0)))
+        st.caption(
+            f"Token usage: {result.usage.get('prompt_tokens', 0)} input · "
+            f"{result.usage.get('output_tokens', 0)} output · "
+            f"{result.usage.get('thinking_tokens', 0)} thinking · provider: {result.provider_name}"
+        )
+    else:
+        metric_cols[3].metric("Processing mode", "Offline demo")
+        st.caption("Offline metrics do not include Gemini tokens, latency, or API cost.")
+
+    if result.validation.issues:
+        st.error("Validation issues prevent review approval.")
+        for issue in result.validation.issues:
+            st.write(f"- {issue}")
+    else:
+        st.success(result.review_status)
+
+    if result.decision.action is Action.ESCALATE:
+        for flag in result.decision.flags:
+            st.warning(flag)
+
+    with st.expander("Deterministic checks and rubric", expanded=False):
+        st.json({
+            "unsupported_claims": result.validation.unsupported_claims,
+            "fabricated_policy": result.validation.fabricated_policy,
+            "overpromises": result.validation.overpromises,
+            "decision_correct": result.validation.decision_correct,
+            "sensitive_information_request": result.validation.sensitive_information_request,
+            "scores": result.validation.scores,
+            "evaluator": result.validation.evaluator,
+        })
+
+    if result.validation.passed and not st.session_state.get("review_marked"):
+        if st.button("Mark reviewed — do not send", type="secondary"):
+            st.session_state["review_marked"] = True
+            st.rerun()
+    if st.session_state.get("review_marked"):
+        st.info("Reviewed locally. No customer communication was sent.")
+
+st.divider()
+st.caption("UrbanNest is fictional. All customer/order data in this demonstration is synthetic.")

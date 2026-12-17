@@ -1,0 +1,111 @@
+{
+  "mock_data": true,
+  "as_of_date": "2026-12-17",
+  "orders": [
+    {
+      "order_id": "ORD001",
+      "payment_method": "Prepaid",
+      "order_status": "In Transit",
+      "tracking_status": "Shipped",
+      "order_date": "2026-12-12",
+      "delivery_date": null,
+      "amount": 2499,
+      "currency": "INR",
+      "refund_status": "Not Applicable",
+      "items": ["Home Decor Lamp"],
+      "mock_data": true
+    },
+    {
+      "order_id": "ORD002",
+      "payment_method": "COD",
+      "order_status": "NDR",
+      "tracking_status": "Delivery Attempt Failed",
+      "order_date": "2026-12-13",
+      "delivery_date": null,
+      "amount": 1499,
+      "currency": "INR",
+      "refund_status": "Not Applicable",
+      "items": ["Wall Clock"],
+      "mock_data": true
+    },
+    {
+      "order_id": "ORD003",
+      "payment_method": "COD",
+      "order_status": "RTO",
+      "tracking_status": "Returning to Seller",
+      "order_date": "2026-12-10",
+      "delivery_date": null,
+      "amount": 1999,
+      "currency": "INR",
+      "refund_status": "Not Applicable",
+      "items": ["Table Lamp"],
+      "mock_data": true
+    },
+    {
+      "order_id": "ORD004",
+      "payment_method": "Prepaid",
+      "order_status": "Delivered",
+      "tracking_status": "Delivered",
+      "order_date": "2026-12-12",
+      "delivery_date": "2026-12-15",
+      "amount": 4999,
+      "currency": "INR",
+      "refund_status": "Not Applicable",
+      "items": ["Ceramic Table Lamp"],
+      "mock_data": true
+    },
+    {
+      "order_id": "ORD005",
+      "payment_method": "Prepaid",
+      "order_status": "Delivered",
+      "tracking_status": "Delivered",
+      "order_date": "2026-11-27",
+      "delivery_date": "2026-12-01",
+      "amount": 6999,
+      "currency": "INR",
+      "refund_status": "Not Applicable",
+      "items": ["Belly Harappan Vase"],
+      "mock_data": true
+    },
+    {
+      "order_id": "ORD006",
+      "payment_method": "COD",
+      "order_status": "Refunded",
+      "tracking_status": "Returned to Seller",
+      "order_date": "2026-12-05",
+      "delivery_date": null,
+      "amount": 3499,
+      "currency": "INR",
+      "refund_status": "Completed",
+      "refund_method": "Bank transfer",
+      "items": ["Brass Diya Pair"],
+      "mock_data": true
+    },
+    {
+      "order_id": "ORD007",
+      "payment_method": "Prepaid",
+      "order_status": "Cancelled",
+      "tracking_status": "Cancelled before dispatch",
+      "order_date": "2026-12-14",
+      "delivery_date": null,
+      "amount": 5999,
+      "currency": "INR",
+      "refund_status": "Not Applicable",
+      "items": ["Decorative Mirror"],
+      "mock_data": true
+    },
+    {
+      "order_id": "ORD008",
+      "payment_method": "Prepaid",
+      "order_status": "Shipped",
+      "tracking_status": "Carrier pickup confirmed",
+      "order_date": "2026-12-15",
+      "delivery_date": null,
+      "amount": 12999,
+      "currency": "INR",
+      "refund_status": "Not Applicable",
+      "items": ["Handcrafted Console Table"],
+      "mock_data": true
+    }
+  ]
+}
