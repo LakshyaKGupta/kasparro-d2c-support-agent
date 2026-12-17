@@ -106,11 +106,16 @@ app.py                         Streamlit review interface
 agent.py                       Offline and Gemini providers
 decision_engine.py             Deterministic ANSWER / ASK / ESCALATE rules
 evaluator.py                    Claim checks and weighted rubric
+models.py                       Typed data contracts
+order_store.py                  Read-only mock order lookup
+policy_store.py                 Fictional policy retrieval
+workflow.py                     End-to-end processing and review gate
 policy.json                     Fictional policy source
 mock_orders.json                Synthetic, read-only order fixtures
 test_cases.json                 Golden cases and negative controls
-data/                            Policy snapshot and offline run results
-docs/                            Product intent, validation, walkthrough
+requirements.txt                Runtime and test dependencies
+data/                           Policy snapshot and offline run results
+docs/                           Product intent, validation, walkthrough
 scripts/run_golden_suite.py     Repeatable offline or live suite runner
-tests/                           Unit and Streamlit workflow tests
+tests/                          Unit and Streamlit workflow tests
 ```
