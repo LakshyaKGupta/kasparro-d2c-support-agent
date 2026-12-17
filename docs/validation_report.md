@@ -4,7 +4,7 @@
 
 - **Run date:** 17 December 2026
 - **Evaluation date:** 17 December 2026
-- **Golden-suite run mode:** Offline deterministic demo; this suite was run before live Gemini verification.
+- **Golden-suite run mode:** Offline deterministic demo; repeated after the policy page and source-link change.
 - **Runtime:** Python 3.14.0
 
 ## Results
@@ -14,12 +14,12 @@
 | Golden cases passed | 14/14 | 14/14 | 14/14 |
 | Pass rate | 100% | 100% | 100% |
 | Decision accuracy | 100% | 100% | 100% |
-| Average latency per case | 0.223 ms | 0.122 ms | 0.121 ms |
+| Average latency per case | 0.275 ms | 0.127 ms | 0.129 ms |
 | Estimated Gemini cost | Unavailable | Unavailable | Unavailable |
 
 - **Decision stability:** 100% across the three repeated offline runs.
 - **Negative controls:** 2/2 rejected.
-- **Automated tests:** 25 passed.
+- **Automated tests:** 26 passed, including the Brand & policy page.
 - **Streamlit smoke test:** Local health endpoint returned HTTP 200.
 - **Average programmatic rubric score:** 95.71/100 across golden cases. Individual scores were 92 or 96.
 
@@ -43,7 +43,7 @@ The evaluator rejected:
 - **Gemini usage:** 3 calls; 1,089 input tokens; 253 output tokens; 0 thinking tokens.
 - **Draft latency:** 4,492 ms.
 
-This is one interactive smoke run, not a live repeat-run or golden-suite result. The configured `gemini-3.8-flash` and a `gemini-3.7-flash` probe both returned `503 UNAVAILABLE` with a high-demand message. A `gemini-2.5-flash` probe and the full sample workflow succeeded, so `gemini-2.5-flash` is now the project default. API cost was not calculated.
+This is one interactive smoke run, not a live repeat-run or golden-suite result. A later attempt to run the full 14-case suite three times with the Live judge stopped on Gemini's `503 UNAVAILABLE` high-demand response before completing the first case. The failure is recorded rather than counted as a pass. Earlier probes of `gemini-3.8-flash` and `gemini-3.7-flash` also returned 503; a prior `gemini-2.5-flash` sample workflow succeeded, and that remains the project default. API cost was not calculated.
 
 ## Failure and fix
 
@@ -51,7 +51,7 @@ The first golden-suite run misclassified “I received my lamp yesterday and wan
 
 ## Limitations
 
-- The full 14-case, three-run live Gemini suite was not run. Only the one-off smoke case above exercised live classification, drafting, and rubric evaluation.
+- The full 14-case, three-run live Gemini suite did not complete because of the provider 503 response. Only the one-off smoke case above exercised live classification, drafting, and rubric evaluation end to end.
 - Offline latency figures measure only local deterministic processing; they are not comparable to model latency.
 - Cost is unavailable; token counts are recorded only for the single live smoke case above.
 - Damage fixtures contain delivery dates without timestamps. The app requests photos and routes older cases for review, but a human must verify the exact 48-hour window.

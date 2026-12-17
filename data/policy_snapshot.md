@@ -19,4 +19,4 @@ This one-page policy snapshot was written for the Kasparro AI Product Manager as
 | Personalised products | Non-returnable. |
 | Shipping | Usually 3–7 business days, excluding exceptional delays. |
 
-The machine-readable source is [`policy.json`](../policy.json). The agent retrieves relevant passages from that file and attaches this fictional source ID and retrieval date to each evidence record.
+The [published machine-readable source](https://github.com/LakshyaKGupta/kasparro-d2c-support-agent/blob/main/policy.json) is `policy.json`. The agent retrieves relevant passages from that file and attaches its source URL and retrieval date to each evidence record. This GitHub URL identifies assignment data, not a real retailer's published policy.

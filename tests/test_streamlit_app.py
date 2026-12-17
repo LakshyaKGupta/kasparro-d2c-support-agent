@@ -25,3 +25,16 @@ def test_streamlit_app_runs_offline_demo_without_exceptions():
     app.button[1].click().run()
     assert not app.exception
     assert any("Reviewed locally. No customer communication was sent." in item.value for item in app.info)
+
+
+def test_brand_policy_page_shows_context_and_public_policy_source():
+    app = AppTest.from_file(str(APP), default_timeout=20).run()
+    app.radio[0].set_value("Brand & policy").run()
+
+    assert not app.exception
+    assert any("fictional Indian home and lifestyle retailer" in item.value for item in app.markdown)
+    assert len(app.expander) == 9
+    assert any(
+        "github.com/LakshyaKGupta/kasparro-d2c-support-agent/blob/main/policy.json" in item.value
+        for item in app.markdown
+    )

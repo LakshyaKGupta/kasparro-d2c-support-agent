@@ -49,7 +49,7 @@ RTO ends in return-to-seller after unsuccessful delivery. It does not enter the 
   "confidence": 0.92,
   "decision": "ANSWER",
   "verified_facts": {"order_status": "Delivered", "delivery_date": "2026-12-15"},
-  "policy_evidence": [{"policy_id": "returns", "source_id": "UrbanNest fictional policy v1", "retrieved_at": "2026-12-17"}],
+  "policy_evidence": [{"policy_id": "returns", "source_id": "UrbanNest fictional policy v1", "source_url": "https://github.com/LakshyaKGupta/kasparro-d2c-support-agent/blob/main/policy.json", "retrieved_at": "2026-12-17"}],
   "draft": "...",
   "validation": {"passed": true, "issues": []},
   "review_status": "Pending human review"

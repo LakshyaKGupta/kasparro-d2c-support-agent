@@ -61,5 +61,6 @@ class PolicyStore:
             "name": str(row["name"]),
             "text": str(row["text"]),
             "source_id": str(self.payload["source_id"]),
+            "source_url": str(self.payload.get("source_url", "")),
             "retrieved_at": str(self.payload["retrieved_at"]),
         }

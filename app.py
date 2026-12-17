@@ -78,13 +78,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.title("Draft review")
-st.caption("Evidence-backed customer support drafts. Every outcome stays in this review workspace.")
-st.markdown(
-    '<div class="notice"><strong>Demo workspace</strong> · Mock orders and fictional policy only · Nothing is sent and no order is changed</div>',
-    unsafe_allow_html=True,
-)
-
 api_key = read_api_key()
 case_file = load_cases()
 case_by_name = {case["scenario"]: case for case in case_file["cases"]}
@@ -92,22 +85,47 @@ sample_options = ["Custom message", *case_by_name.keys()]
 
 with st.sidebar:
     st.markdown("### Workspace")
+    page = st.radio("Page", ["Support review", "Brand & policy"], label_visibility="collapsed")
     mode_options = ["Offline demo"]
     if api_key:
-        mode_options.insert(0, "Live Gemini")
+        mode_options.insert(0, "Live")
     mode = st.radio("Processing mode", mode_options, index=0 if not api_key else 0)
     if mode == "Offline demo":
         st.info("Deterministic classifier and draft templates are active. No LLM call is made.")
         if not api_key:
             st.caption("To enable Gemini, set GEMINI_API_KEY (or GOOGLE_API_KEY) and restart the app.")
     else:
-        st.success("Gemini credentials detected. The API key value is never displayed.")
         st.caption(f"Model: {os.getenv('GEMINI_MODEL', 'gemini-2.5-flash')}")
     st.divider()
     st.markdown("### Assignment assumptions")
     st.caption("High-value review threshold: ₹10,000")
     st.caption("Evaluation date: 17 Dec 2026")
     st.caption("Policy snapshot: fictional, created 17 Dec 2026")
+
+if page == "Brand & policy":
+    st.title("About UrbanNest")
+    policies = PolicyStore.from_file(ROOT / "policy.json")
+    st.write(
+        "UrbanNest is a fictional Indian home and lifestyle retailer created for this assignment. "
+        "This page makes the demo brand context and the exact policy fixture used by the support agent visible."
+    )
+    st.markdown("### Policy library")
+    st.caption("These are assignment rules for a fictional brand, not terms from a real store.")
+    for policy in policies.all_evidence():
+        with st.expander(policy["name"], expanded=False):
+            st.write(policy["text"])
+            st.markdown(
+                f"Source: [{policy['source_id']} — policy file]({policy['source_url']})  \n"
+                f"Retrieved: {policy['retrieved_at']}"
+            )
+    st.stop()
+
+st.title("Draft review")
+st.caption("Evidence-backed customer support drafts. Every outcome stays in this review workspace.")
+st.markdown(
+    '<div class="notice"><strong>Demo workspace</strong> · Mock orders and fictional policy only · Nothing is sent and no order is changed</div>',
+    unsafe_allow_html=True,
+)
 
 selected_sample = st.selectbox("Load a sample scenario", sample_options)
 current_case = case_by_name.get(selected_sample)
@@ -138,7 +156,7 @@ if submitted:
         st.error("Enter a customer message to continue.")
     else:
         try:
-            provider = GeminiProvider(api_key=api_key) if mode == "Live Gemini" and api_key else OfflineProvider()
+            provider = GeminiProvider(api_key=api_key) if mode == "Live" and api_key else OfflineProvider()
             orders = OrderStore.from_file(ROOT / "mock_orders.json")
             policies = PolicyStore.from_file(ROOT / "policy.json")
             st.session_state["workflow_result"] = process_message(
@@ -147,7 +165,7 @@ if submitted:
                 order_store=orders,
                 policy_store=policies,
                 provider=provider,
-                use_gemini_judge=(mode == "Live Gemini"),
+                use_gemini_judge=(mode == "Live"),
                 policy_overrides=(current_case or {}).get("policy_overrides"),
             )
             st.session_state["review_marked"] = False
@@ -198,7 +216,10 @@ if result:
             for evidence in result.evidence:
                 with st.expander(f"{evidence['name']} · {evidence['policy_id']}", expanded=True):
                     st.write(evidence["text"])
-                    st.caption(f"Source: {evidence['source_id']} · Retrieved: {evidence['retrieved_at']}")
+                    st.markdown(
+                        f"Source: [{evidence['source_id']} — policy file]({evidence['source_url']})  \n"
+                        f"Retrieved: {evidence['retrieved_at']}"
+                    )
         else:
             st.warning("No supporting policy passage was found for this question.")
 

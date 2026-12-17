@@ -9,6 +9,7 @@ The system checks a customer message against a small policy snapshot and read-on
 - Gemini intent classification and evidence-bound drafting, with an explicitly labeled offline demo mode.
 - Python-owned policy decisions; Gemini cannot approve a return or choose the final action.
 - Traceable policy evidence and order facts from local JSON sources.
+- A browsable **Brand & policy** page with the fictional brand context, every policy rule, source link, and retrieval date.
 - Deterministic checks for unsupported claims, sensitive-data requests, policy conflicts, and escalation rules.
 - A human-review boundary with no send, refund, cancellation, or order-write operation.
 
@@ -83,6 +84,8 @@ That command makes up to 126 model calls. Review the output and your account's u
 The live result is one interactive sample, not a live repeat-run or full golden-suite result. Offline latency and rubric scores are reported separately and are not model performance claims. See [`docs/validation_report.md`](docs/validation_report.md) for methodology, failure/fix history, and limitations.
 
 ## Assignment materials
+
+- Open **Brand & policy** in the app sidebar to browse the policy fixture and brand context. The linked source is the repository's `policy.json`; UrbanNest is fictional and the rules are assignment data, not a real retailer's terms.
 
 - [Product intent document](docs/product_intent_document.md)
 - [Fictional policy snapshot](data/policy_snapshot.md)
