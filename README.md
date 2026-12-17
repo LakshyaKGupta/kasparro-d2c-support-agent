@@ -29,7 +29,7 @@ flowchart LR
     H --> I[Pending human review]
 ```
 
-Python owns `ANSWER`, `ASK`, and `ESCALATE`, return eligibility, verified order facts, and deterministic validation. The model classifies and drafts only. Live calls use one bounded retry; if Gemini remains unavailable, the app offers a retry or an explicit Offline demo rerun of the same message.
+Python owns `ANSWER`, `ASK`, and `ESCALATE`, return eligibility, verified order facts, deterministic claim checks, and the final pass/fail gate. Gemini classifies and drafts, then may provide a structured wording and evidence judgment; the code recomputes the final score and blocks inconsistent or failing judge results. Live calls use one bounded retry; if Gemini remains unavailable, the app offers a retry or an explicit Offline demo rerun of the same message.
 
 ## Run locally
 
@@ -51,7 +51,7 @@ export GEMINI_API_KEY="your-key"
 streamlit run app.py
 ```
 
-`GOOGLE_API_KEY` is also accepted. The default model is `gemini-2.5-flash`; set `GEMINI_MODEL` to use another supported model. The key is never shown in the interface and should not be committed. `.env` and Streamlit secrets files are ignored by Git.
+`GOOGLE_API_KEY` is also accepted. The default model is `gemini-3.5-flash-lite`; set `GEMINI_MODEL` to use another supported model. Google’s [deprecation guide](https://ai.google.dev/gemini-api/docs/deprecations) lists `gemini-2.5-flash` as retired on 1 December 2026 and `gemini-3.5-flash-lite` as its replacement. The key is never shown in the interface and should not be committed. `.env` and Streamlit secrets files are ignored by Git.
 
 ## Run the checks
 
@@ -68,22 +68,23 @@ An optional live run uses Gemini for classification, drafting, and evaluation:
 python scripts/run_golden_suite.py --iterations 3 --live --output data/gemini_live_results.json
 ```
 
-That command makes up to 126 model calls. Review the output and your account's usage before running it. Token usage is recorded; cost is reported only when the selected model has a verified pricing basis in the runner.
+That command makes up to 138 model calls (45 scenarios × classification, drafting, and judge; plus 3 judge calibration examples), in addition to bounded retry attempts. It records failed cases and continues so the report is still written. Review the output and your account's usage before running it. Cost estimates use the published paid-tier rate and may differ from account billing.
 
 ## Validation evidence
 
 | Check | Observed result |
 | --- | --- |
-| Automated tests | 37 passed |
-| Offline golden suite | 14/14 in each of 3 runs; 100% decision stability |
+| Automated tests | See the latest validation report |
+| Offline golden suite | 15/15 in each of 3 runs; 100% decision stability |
 | Negative controls | 2/2 rejected |
-| Live scenario review | 7 distinct requests; `ANSWER`, `ASK`, and `ESCALATE` paths all exercised; see validation report |
-| Latest Live regression | Hypothetical COD return (`ORD006`) → `ANSWER`, validation pass, 92/100 |
-| Latest Live model usage | `gemini-2.5-flash`; 3 calls; 1,551 input and 241 output tokens |
-| Latest Live draft latency | 15,718 ms |
-| API cost | Not measured |
+| Live suite, run 1 | 15/15; 100% decision accuracy |
+| Live suite, runs 2–3 | Incomplete: Google returned HTTP 429 after the first run; 22 cases could not be processed |
+| Live decision stability | Not established; HTTP 429 prevented any case from completing in all three runs |
+| Live judge calibration | Incomplete: 0/3 completed because of HTTP 429 |
+| Live usage estimate | 64 calls; $0.0221 estimated using published paid-tier rates |
+| Live app smoke test | Offline health/safety scenario escalated with a visible evidence panel, draft, validation, and pending human review |
 
-The Live scenarios are individual interactive checks, not a repeated Live accuracy estimate or full golden-suite result. Offline latency and rubric scores are reported separately and are not model performance claims. See [`docs/validation_report.md`](docs/validation_report.md) for methodology, failure/fix history, and limitations.
+The three-run Live evaluation is incomplete because the provider rate-limited after the first run. The first run passed, but later failures prevent a repeated Live accuracy or judge-calibration claim. Offline latency and rubric scores are reported separately and are not model performance claims. See [`docs/validation_report.md`](docs/validation_report.md) for per-run evidence and limitations.
 
 ## Assignment materials
 

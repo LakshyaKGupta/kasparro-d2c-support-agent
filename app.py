@@ -9,7 +9,7 @@ import streamlit as st
 
 from agent import GeminiProvider, OfflineProvider, provider_failure_message
 from models import Action
-from order_store import OrderStore
+from order_store import OrderStore, OrderStoreError
 from policy_store import PolicyStore
 from workflow import WorkflowResult, process_message
 
@@ -101,7 +101,7 @@ with st.sidebar:
         if not api_key:
             st.caption("To enable Gemini, set GEMINI_API_KEY (or GOOGLE_API_KEY) and restart the app.")
     else:
-        st.caption(f"Model: {os.getenv('GEMINI_MODEL', 'gemini-2.5-flash')}")
+        st.caption(f"Model: {os.getenv('GEMINI_MODEL', 'gemini-3.5-flash-lite')}")
     st.divider()
     st.markdown("### Assignment assumptions")
     st.caption("High-value review threshold: ₹10,000")
@@ -187,22 +187,35 @@ if should_process:
             )
             st.session_state["review_marked"] = False
             st.session_state.pop("workflow_error", None)
+            st.session_state.pop("workflow_error_kind", None)
+        except OrderStoreError:
+            st.session_state.pop("workflow_result", None)
+            st.session_state["workflow_error"] = (
+                "Mock order lookup failed. No draft was created. Check the local order fixture and retry."
+            )
+            st.session_state["workflow_error_kind"] = "order_lookup"
         except Exception as exc:
             st.session_state.pop("workflow_result", None)
             st.session_state["workflow_error"] = provider_failure_message(exc)
+            st.session_state["workflow_error_kind"] = "provider"
 
 if st.session_state.get("workflow_error"):
     st.error(st.session_state["workflow_error"])
-    retry_col, offline_col = st.columns(2)
-    if mode == "Live" and api_key:
-        if retry_col.button("Retry Live request", use_container_width=True):
+    if st.session_state.get("workflow_error_kind") == "order_lookup":
+        if st.button("Retry analysis", use_container_width=True):
             st.session_state["retry_live_request"] = True
             st.rerun()
-    offline_col.button(
-        "Use Offline demo",
-        use_container_width=True,
-        on_click=select_offline_recovery,
-    )
+    else:
+        retry_col, offline_col = st.columns(2)
+        if mode == "Live" and api_key:
+            if retry_col.button("Retry Live request", use_container_width=True):
+                st.session_state["retry_live_request"] = True
+                st.rerun()
+        offline_col.button(
+            "Use Offline demo",
+            use_container_width=True,
+            on_click=select_offline_recovery,
+        )
 
 result: WorkflowResult | None = st.session_state.get("workflow_result")
 if result:
@@ -217,8 +230,23 @@ if result:
         }[result.decision.action]
         st.subheader(f"{decision_color} {result.decision.action.value}")
         st.caption(result.decision.reason)
+        st.markdown("**Verified decision facts**")
+        if result.decision.facts:
+            st.json(result.decision.facts)
+        else:
+            st.caption("No order facts were used for this decision.")
+        st.markdown("**Assumptions**")
+        if result.decision.assumptions:
+            for assumption in result.decision.assumptions:
+                st.write(f"- {assumption}")
+        else:
+            st.caption("None recorded.")
         st.metric("Intent", result.classification.intent.value.replace("_", " ").title())
         st.metric("Classifier confidence", f"{result.classification.confidence:.0%}")
+        if result.classification.missing_information:
+            st.markdown("**Missing information**")
+            for item in result.classification.missing_information:
+                st.info(item)
         if result.order:
             st.markdown("**Mock order lookup**")
             st.json({
@@ -276,6 +304,14 @@ if result:
             st.write(f"- {issue}")
     else:
         st.success(result.review_status)
+    if result.validation.feedback:
+        st.info(f"Evaluator feedback: {result.validation.feedback}")
+    if result.validation.llm_judge_scores:
+        st.caption(
+            f"LLM judge raw score: {result.validation.llm_judge_overall_score}/100 · "
+            f"{'PASS' if result.validation.llm_judge_passed else 'FAIL'}. "
+            "The final score uses the code-checked decision dimension."
+        )
 
     if result.decision.action is Action.ESCALATE:
         for flag in result.decision.flags:

@@ -51,6 +51,7 @@ class DecisionResult(BaseModel):
     action: Action
     reason: str
     facts: dict[str, Any] = Field(default_factory=dict)
+    assumptions: list[str] = Field(default_factory=list)
     flags: list[str] = Field(default_factory=list)
 
 
@@ -65,6 +66,10 @@ class ValidationReport(BaseModel):
     scores: dict[str, int] = Field(default_factory=dict)
     overall_score: int = 0
     evaluator: str = "deterministic"
+    feedback: str = ""
+    llm_judge_scores: dict[str, int] = Field(default_factory=dict)
+    llm_judge_overall_score: int | None = None
+    llm_judge_passed: bool | None = None
 
 
 class LLMJudgeResult(BaseModel):
@@ -89,6 +94,23 @@ class LLMJudgeResult(BaseModel):
             "source_traceability",
             "tone_concision",
         }))
+
+    @property
+    def passed(self) -> bool:
+        return (
+            self.overall_score >= 80
+            and self.policy_order_accuracy >= 4
+            and self.source_traceability >= 4
+            and not self.unsupported_claims
+            and not self.fabricated_policy
+            and not self.overpromises
+            and not self.decision_missed
+            and not self.sensitive_information_request
+        )
+
+    def structured_output(self) -> dict[str, Any]:
+        """Return judge dimensions plus code-calculated score and result."""
+        return {**self.model_dump(), "overall_score": self.overall_score, "passed": self.passed}
 
 
 class DraftOutput(BaseModel):

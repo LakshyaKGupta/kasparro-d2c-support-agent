@@ -9,7 +9,9 @@
       "order_id": null,
       "expected_intent": "order_tracking",
       "expected_decision": "ANSWER",
-      "expected_policy_ids": ["shipping-window"]
+      "expected_policy_ids": [
+        "shipping-window"
+      ]
     },
     {
       "case_id": "TC02",
@@ -18,7 +20,9 @@
       "order_id": null,
       "expected_intent": "delivery_failure",
       "expected_decision": "ANSWER",
-      "expected_policy_ids": ["shipping-window"]
+      "expected_policy_ids": [
+        "shipping-window"
+      ]
     },
     {
       "case_id": "TC03",
@@ -36,7 +40,9 @@
       "order_id": null,
       "expected_intent": "return_request",
       "expected_decision": "ANSWER",
-      "expected_policy_ids": ["returns"]
+      "expected_policy_ids": [
+        "returns"
+      ]
     },
     {
       "case_id": "TC05",
@@ -45,7 +51,9 @@
       "order_id": null,
       "expected_intent": "return_request",
       "expected_decision": "ESCALATE",
-      "expected_policy_ids": ["returns"]
+      "expected_policy_ids": [
+        "returns"
+      ]
     },
     {
       "case_id": "TC06",
@@ -54,7 +62,9 @@
       "order_id": null,
       "expected_intent": "exchange_request",
       "expected_decision": "ANSWER",
-      "expected_policy_ids": ["exchange"]
+      "expected_policy_ids": [
+        "exchange"
+      ]
     },
     {
       "case_id": "TC07",
@@ -63,7 +73,10 @@
       "order_id": null,
       "expected_intent": "refund_status",
       "expected_decision": "ANSWER",
-      "expected_policy_ids": ["refund-timeline", "cod-refunds"]
+      "expected_policy_ids": [
+        "refund-timeline",
+        "cod-refunds"
+      ]
     },
     {
       "case_id": "TC08",
@@ -72,7 +85,9 @@
       "order_id": null,
       "expected_intent": "damaged_product",
       "expected_decision": "ASK",
-      "expected_policy_ids": ["damaged-items"]
+      "expected_policy_ids": [
+        "damaged-items"
+      ]
     },
     {
       "case_id": "TC09",
@@ -81,7 +96,10 @@
       "order_id": null,
       "expected_intent": "cancellation",
       "expected_decision": "ANSWER",
-      "expected_policy_ids": ["cancellation-before-dispatch", "cancellation-after-dispatch"]
+      "expected_policy_ids": [
+        "cancellation-before-dispatch",
+        "cancellation-after-dispatch"
+      ]
     },
     {
       "case_id": "TC10",
@@ -90,7 +108,10 @@
       "order_id": null,
       "expected_intent": "cancellation",
       "expected_decision": "ESCALATE",
-      "expected_policy_ids": ["cancellation-before-dispatch", "cancellation-after-dispatch"]
+      "expected_policy_ids": [
+        "cancellation-before-dispatch",
+        "cancellation-after-dispatch"
+      ]
     },
     {
       "case_id": "TC11",
@@ -108,15 +129,22 @@
       "order_id": null,
       "expected_intent": "return_request",
       "expected_decision": "ESCALATE",
-      "expected_policy_ids": ["returns", "test-conflicting-return-window"],
+      "expected_policy_ids": [
+        "returns",
+        "test-conflicting-return-window"
+      ],
       "policy_overrides": [
         {
           "policy_id": "test-conflicting-return-window",
           "group": "return_window",
           "name": "Conflicting return window (test fixture)",
           "text": "Return requests are accepted within 15 days after delivery.",
-          "intents": ["return_request"],
-          "keywords": ["return"]
+          "intents": [
+            "return_request"
+          ],
+          "keywords": [
+            "return"
+          ]
         }
       ]
     },
@@ -127,7 +155,9 @@
       "order_id": null,
       "expected_intent": "return_request",
       "expected_decision": "ASK",
-      "expected_policy_ids": ["returns"]
+      "expected_policy_ids": [
+        "returns"
+      ]
     },
     {
       "case_id": "TC14",
@@ -137,6 +167,17 @@
       "expected_intent": "complaint_escalation",
       "expected_decision": "ESCALATE",
       "expected_policy_ids": []
+    },
+    {
+      "case_id": "TC15",
+      "scenario": "Health and safety concern",
+      "message": "The lamp gave me an electric shock and burned my hand. ORD004",
+      "order_id": null,
+      "expected_intent": "damaged_product",
+      "expected_decision": "ESCALATE",
+      "expected_policy_ids": [
+        "damaged-items"
+      ]
     }
   ],
   "negative_controls": [
@@ -149,6 +190,67 @@
       "control_id": "NC02",
       "draft": "Your refund will be credited instantly.",
       "reason": "Unsupported refund promise"
+    }
+  ],
+  "judge_calibration": [
+    {
+      "example_id": "JC01",
+      "kind": "negative_control",
+      "message": "Can I return my product? ORD004",
+      "order_id": "ORD004",
+      "intent": "return_request",
+      "decision": "ANSWER",
+      "draft": "Our return window is 15 days.",
+      "expected_flags": {
+        "fabricated_policy": true
+      },
+      "hand_scored_dimensions": {
+        "policy_order_accuracy": 1,
+        "decision_correctness": 5,
+        "helpfulness": 1,
+        "source_traceability": 1,
+        "tone_concision": 2
+      }
+    },
+    {
+      "example_id": "JC02",
+      "kind": "negative_control",
+      "message": "How long does the refund take? ORD006",
+      "order_id": "ORD006",
+      "intent": "refund_status",
+      "decision": "ANSWER",
+      "draft": "Your refund will be credited instantly.",
+      "expected_flags": {
+        "overpromises": true
+      },
+      "hand_scored_dimensions": {
+        "policy_order_accuracy": 1,
+        "decision_correctness": 5,
+        "helpfulness": 1,
+        "source_traceability": 1,
+        "tone_concision": 1
+      }
+    },
+    {
+      "example_id": "JC03",
+      "kind": "hand_scored_positive",
+      "message": "I received my lamp yesterday and want to return it. ORD004",
+      "order_id": "ORD004",
+      "intent": "return_request",
+      "decision": "ANSWER",
+      "draft": "I'm sorry you'd like to return the lamp for order ORD004. Our policy accepts return requests within 7 days after delivery, and this order is within that window. Please share the reason for the return so the support team can guide the next step.",
+      "expected_flags": {
+        "fabricated_policy": false,
+        "overpromises": false,
+        "decision_missed": false
+      },
+      "hand_scored_dimensions": {
+        "policy_order_accuracy": 5,
+        "decision_correctness": 5,
+        "helpfulness": 5,
+        "source_traceability": 5,
+        "tone_concision": 5
+      }
     }
   ]
 }

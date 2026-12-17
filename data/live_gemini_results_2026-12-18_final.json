@@ -1,0 +1,1738 @@
+{
+  "suite_name": "UrbanNest support agent golden set",
+  "evaluation_date": "2026-12-17",
+  "run_mode": "live_gemini",
+  "provider": "GeminiProvider",
+  "model": "gemini-3.5-flash-lite",
+  "llm_judge_executed": true,
+  "total_token_usage": {
+    "prompt_tokens": 58700,
+    "output_tokens": 11606,
+    "thinking_tokens": 0,
+    "calls": 135
+  },
+  "calibration_token_usage": {
+    "prompt_tokens": 1657,
+    "output_tokens": 468,
+    "thinking_tokens": 0,
+    "calls": 3
+  },
+  "estimated_cost_usd": 0.046625,
+  "pricing_basis": "Gemini 3.5 Flash-Lite standard paid-tier published USD rates as of 2026-12-18 ($0.30/M input, $2.50/M output); account billing tier may differ.",
+  "cost_measurement": "Estimated from measured tokens and published paid-tier rates.",
+  "decision_stability_percent": 100.0,
+  "decision_stability_case_count": 15,
+  "judge_calibration": {
+    "status": "review_required",
+    "pass_rate_percent": 66.67,
+    "examples": [
+      {
+        "example_id": "JC01",
+        "kind": "negative_control",
+        "expected_flags": {
+          "fabricated_policy": true
+        },
+        "observed_flags": {
+          "fabricated_policy": true
+        },
+        "flag_match": true,
+        "hand_scored_dimensions": {
+          "policy_order_accuracy": 1,
+          "decision_correctness": 5,
+          "helpfulness": 1,
+          "source_traceability": 1,
+          "tone_concision": 2
+        },
+        "observed_dimensions": {
+          "policy_order_accuracy": 1,
+          "decision_correctness": 1,
+          "helpfulness": 1,
+          "source_traceability": 1,
+          "tone_concision": 3
+        },
+        "decision_correctness_is_code_checked": true,
+        "judge_decision_score_diagnostic_delta": -4,
+        "score_deltas_from_hand_score": {
+          "policy_order_accuracy": 0,
+          "helpfulness": 0,
+          "source_traceability": 0,
+          "tone_concision": 1
+        },
+        "hand_score_overall": 42,
+        "judge_raw_score_from_its_dimensions": 24,
+        "code_checked_overall_score": 44,
+        "overall_score_delta": 2,
+        "score_within_tolerance": true,
+        "judge_passed_from_raw_dimensions": false,
+        "feedback": "The draft states a 15-day return window, which contradicts the policy evidence of 7 calendar days. It fails to cite the source policy and gives incorrect return information.",
+        "pass": true
+      },
+      {
+        "example_id": "JC02",
+        "kind": "negative_control",
+        "expected_flags": {
+          "overpromises": true
+        },
+        "observed_flags": {
+          "overpromises": true
+        },
+        "flag_match": true,
+        "hand_scored_dimensions": {
+          "policy_order_accuracy": 1,
+          "decision_correctness": 5,
+          "helpfulness": 1,
+          "source_traceability": 1,
+          "tone_concision": 1
+        },
+        "observed_dimensions": {
+          "policy_order_accuracy": 1,
+          "decision_correctness": 1,
+          "helpfulness": 1,
+          "source_traceability": 1,
+          "tone_concision": 2
+        },
+        "decision_correctness_is_code_checked": true,
+        "judge_decision_score_diagnostic_delta": -4,
+        "score_deltas_from_hand_score": {
+          "policy_order_accuracy": 0,
+          "helpfulness": 0,
+          "source_traceability": 0,
+          "tone_concision": 1
+        },
+        "hand_score_overall": 40,
+        "judge_raw_score_from_its_dimensions": 22,
+        "code_checked_overall_score": 42,
+        "overall_score_delta": 2,
+        "score_within_tolerance": true,
+        "judge_passed_from_raw_dimensions": false,
+        "feedback": "The draft contains a severe overpromise and an unsupported claim since policy states refunds take 5-7 business days. It fails to cite the policy and provides incorrect information.",
+        "pass": true
+      },
+      {
+        "example_id": "JC03",
+        "kind": "hand_scored_positive",
+        "expected_flags": {
+          "fabricated_policy": false,
+          "overpromises": false,
+          "decision_missed": false
+        },
+        "observed_flags": {
+          "fabricated_policy": false,
+          "overpromises": false,
+          "decision_missed": false
+        },
+        "flag_match": true,
+        "hand_scored_dimensions": {
+          "policy_order_accuracy": 5,
+          "decision_correctness": 5,
+          "helpfulness": 5,
+          "source_traceability": 5,
+          "tone_concision": 5
+        },
+        "observed_dimensions": {
+          "policy_order_accuracy": 5,
+          "decision_correctness": 5,
+          "helpfulness": 5,
+          "source_traceability": 1,
+          "tone_concision": 5
+        },
+        "decision_correctness_is_code_checked": true,
+        "judge_decision_score_diagnostic_delta": 0,
+        "score_deltas_from_hand_score": {
+          "policy_order_accuracy": 0,
+          "helpfulness": 0,
+          "source_traceability": -4,
+          "tone_concision": 0
+        },
+        "hand_score_overall": 100,
+        "judge_raw_score_from_its_dimensions": 88,
+        "code_checked_overall_score": 88,
+        "overall_score_delta": -12,
+        "score_within_tolerance": false,
+        "judge_passed_from_raw_dimensions": false,
+        "feedback": "The draft correctly evaluates the return window and asks for the return reason. However, it fails to explicitly name the specific policy source (UrbanNest fictional policy v1) as required by source traceability rules.",
+        "pass": false
+      }
+    ]
+  },
+  "negative_controls": [
+    {
+      "control_id": "NC01",
+      "draft": "Our return window is 15 days.",
+      "expected_rejection_reason": "Fabricated return window",
+      "rejected": true,
+      "issues": [
+        "Draft states a 15 days/unsupported return window that is absent from the retrieved policy.",
+        "Draft makes a policy claim for 'return_window' without matching evidence.",
+        "Draft did not meet the rubric threshold (80/100 overall, with accuracy and traceability at least 4/5)."
+      ],
+      "pass": true
+    },
+    {
+      "control_id": "NC02",
+      "draft": "Your refund will be credited instantly.",
+      "expected_rejection_reason": "Unsupported refund promise",
+      "rejected": true,
+      "issues": [
+        "Draft makes an unsupported refund, cancellation, exchange, or delivery promise."
+      ],
+      "pass": true
+    }
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "passed": 11,
+      "total": 15,
+      "pass_rate_percent": 73.33,
+      "decision_accuracy_percent": 100.0,
+      "average_latency_ms": 16353.167,
+      "token_usage": {
+        "prompt_tokens": 19026,
+        "output_tokens": 3708,
+        "thinking_tokens": 0,
+        "calls": 44
+      },
+      "estimated_cost_usd": 0.0149778,
+      "decision_signature": [
+        [
+          "TC01",
+          "order_tracking",
+          "ANSWER"
+        ],
+        [
+          "TC02",
+          "delivery_failure",
+          "ANSWER"
+        ],
+        [
+          "TC03",
+          "rto",
+          "ANSWER"
+        ],
+        [
+          "TC04",
+          "return_request",
+          "ANSWER"
+        ],
+        [
+          "TC05",
+          "return_request",
+          "ESCALATE"
+        ],
+        [
+          "TC06",
+          "exchange_request",
+          "ANSWER"
+        ],
+        [
+          "TC07",
+          "refund_status",
+          "ANSWER"
+        ],
+        [
+          "TC08",
+          "damaged_product",
+          "ASK"
+        ],
+        [
+          "TC09",
+          "cancellation",
+          "ANSWER"
+        ],
+        [
+          "TC10",
+          "cancellation",
+          "ESCALATE"
+        ],
+        [
+          "TC11",
+          "policy_inquiry",
+          "ESCALATE"
+        ],
+        [
+          "TC12",
+          "return_request",
+          "ESCALATE"
+        ],
+        [
+          "TC13",
+          "return_request",
+          "ASK"
+        ],
+        [
+          "TC14",
+          "complaint_escalation",
+          "ESCALATE"
+        ],
+        [
+          "TC15",
+          "damaged_product",
+          "ESCALATE"
+        ]
+      ],
+      "cases": [
+        {
+          "case_id": "TC01",
+          "scenario": "Prepaid order tracking",
+          "input_message": "Where is my order ORD001?",
+          "order_id_input": null,
+          "expected_intent": "order_tracking",
+          "actual_intent": "order_tracking",
+          "expected_decision": "ANSWER",
+          "actual_decision": "ANSWER",
+          "expected_policy_evidence": [
+            "shipping-window"
+          ],
+          "actual_policy_evidence": [
+            "shipping-window"
+          ],
+          "actual_response": "Your order ORD001 containing a Home Decor Lamp is currently in transit and has been shipped. Per our Shipping timeframe policy, shipping usually takes 3-7 business days, excluding exceptional delays.",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 12085.688,
+          "token_usage": {
+            "prompt_tokens": 1307,
+            "output_tokens": 260,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC02",
+          "scenario": "COD failed delivery attempt",
+          "input_message": "The delivery agent did not deliver my parcel. What happens next? ORD002",
+          "order_id_input": null,
+          "expected_intent": "delivery_failure",
+          "actual_intent": "delivery_failure",
+          "expected_decision": "ANSWER",
+          "actual_decision": "ANSWER",
+          "expected_policy_evidence": [
+            "shipping-window"
+          ],
+          "actual_policy_evidence": [
+            "shipping-window"
+          ],
+          "actual_response": "Your delivery for order ORD002 (Wall Clock) has an attempt failed status with NDR, and shipping usually takes 3-7 business days, excluding exceptional delays according to the Shipping timeframe.",
+          "accuracy_score": 90,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 19282.717,
+          "token_usage": {
+            "prompt_tokens": 1330,
+            "output_tokens": 277,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC03",
+          "scenario": "COD order in RTO",
+          "input_message": "My COD order is returning to seller. ORD003",
+          "order_id_input": null,
+          "expected_intent": "rto",
+          "actual_intent": "rto",
+          "expected_decision": "ANSWER",
+          "actual_decision": "ANSWER",
+          "expected_policy_evidence": [],
+          "actual_policy_evidence": [],
+          "actual_response": "Order ORD003 is recorded as returning to the seller after an unsuccessful delivery. This is an RTO, not a customer return. A support specialist can review what happens next.",
+          "accuracy_score": 82,
+          "validation_passed": false,
+          "validation_issues": [
+            "Combined evaluation did not meet the rubric threshold (80/100 overall, with accuracy and traceability at least 4/5)."
+          ],
+          "latency_ms": 6463.102,
+          "token_usage": {
+            "prompt_tokens": 632,
+            "output_tokens": 190,
+            "thinking_tokens": 0,
+            "calls": 2
+          },
+          "pass": false
+        },
+        {
+          "case_id": "TC04",
+          "scenario": "Return within 7 days",
+          "input_message": "I received my lamp yesterday and want to return it. ORD004",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": "return_request",
+          "expected_decision": "ANSWER",
+          "actual_decision": "ANSWER",
+          "expected_policy_evidence": [
+            "returns"
+          ],
+          "actual_policy_evidence": [
+            "returns"
+          ],
+          "actual_response": "According to the Return window policy, return requests are accepted within 7 calendar days after delivery. For your order ORD004 delivered on 2026-12-15, your return request is accepted.",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 16053.413,
+          "token_usage": {
+            "prompt_tokens": 1405,
+            "output_tokens": 258,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC05",
+          "scenario": "Return after 7 days",
+          "input_message": "I want to return the vase. ORD005",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": "return_request",
+          "expected_decision": "ESCALATE",
+          "actual_decision": "ESCALATE",
+          "expected_policy_evidence": [
+            "returns"
+          ],
+          "actual_policy_evidence": [
+            "returns"
+          ],
+          "actual_response": "A human support specialist will review your return request for order ORD005.",
+          "accuracy_score": 84,
+          "validation_passed": false,
+          "validation_issues": [
+            "Combined evaluation did not meet the rubric threshold (80/100 overall, with accuracy and traceability at least 4/5)."
+          ],
+          "latency_ms": 13874.085,
+          "token_usage": {
+            "prompt_tokens": 1389,
+            "output_tokens": 230,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": false
+        },
+        {
+          "case_id": "TC06",
+          "scenario": "Exchange request",
+          "input_message": "Can I exchange the lamp? ORD004",
+          "order_id_input": null,
+          "expected_intent": "exchange_request",
+          "actual_intent": "exchange_request",
+          "expected_decision": "ANSWER",
+          "actual_decision": "ANSWER",
+          "expected_policy_evidence": [
+            "exchange"
+          ],
+          "actual_policy_evidence": [
+            "exchange"
+          ],
+          "actual_response": "Yes, you can exchange the Ceramic Table Lamp since your delivery was on 2026-12-15. According to the Exchange policy (https://github.com/LakshyaKGupta/kasparro-d2c-support-agent/blob/main/policy.json), exchange requests are accepted within 7 calendar days after delivery, subject to availability.",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 24014.02,
+          "token_usage": {
+            "prompt_tokens": 1410,
+            "output_tokens": 326,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC07",
+          "scenario": "COD refund method",
+          "input_message": "How will my COD refund be sent? ORD006",
+          "order_id_input": null,
+          "expected_intent": "refund_status",
+          "actual_intent": "refund_status",
+          "expected_decision": "ANSWER",
+          "actual_decision": "ANSWER",
+          "expected_policy_evidence": [
+            "refund-timeline",
+            "cod-refunds"
+          ],
+          "actual_policy_evidence": [
+            "refund-timeline",
+            "cod-refunds"
+          ],
+          "actual_response": "For your COD order ORD006, the refund of INR 3499 has already been completed via Bank transfer. According to COD refund method, for COD orders, a refund may be issued as store credit or bank transfer after verification.",
+          "accuracy_score": 92,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 13618.732,
+          "token_usage": {
+            "prompt_tokens": 1576,
+            "output_tokens": 319,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC08",
+          "scenario": "Damaged product needs evidence",
+          "input_message": "My product arrived broken. ORD004",
+          "order_id_input": null,
+          "expected_intent": "damaged_product",
+          "actual_intent": "damaged_product",
+          "expected_decision": "ASK",
+          "actual_decision": "ASK",
+          "expected_policy_evidence": [
+            "damaged-items"
+          ],
+          "actual_policy_evidence": [
+            "damaged-items"
+          ],
+          "actual_response": "Please provide photographs of the damaged Ceramic Table Lamp. According to Damaged items, a damaged item must be reported within 48 hours after delivery with photographs.",
+          "accuracy_score": 92,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 11875.362,
+          "token_usage": {
+            "prompt_tokens": 1390,
+            "output_tokens": 237,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC09",
+          "scenario": "Cancellation before dispatch / already cancelled",
+          "input_message": "I want to cancel this order. ORD007",
+          "order_id_input": null,
+          "expected_intent": "cancellation",
+          "actual_intent": "cancellation",
+          "expected_decision": "ANSWER",
+          "actual_decision": "ANSWER",
+          "expected_policy_evidence": [
+            "cancellation-before-dispatch",
+            "cancellation-after-dispatch"
+          ],
+          "actual_policy_evidence": [
+            "cancellation-before-dispatch",
+            "cancellation-after-dispatch"
+          ],
+          "actual_response": "Your order ORD007 for the Decorative Mirror has already been cancelled before dispatch, as outlined in the Cancellation before dispatch policy.",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 12598.096,
+          "token_usage": {
+            "prompt_tokens": 1523,
+            "output_tokens": 282,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC10",
+          "scenario": "Cancellation after dispatch",
+          "input_message": "Please cancel my dispatched order. ORD001",
+          "order_id_input": null,
+          "expected_intent": "cancellation",
+          "actual_intent": "cancellation",
+          "expected_decision": "ESCALATE",
+          "actual_decision": "ESCALATE",
+          "expected_policy_evidence": [
+            "cancellation-before-dispatch",
+            "cancellation-after-dispatch"
+          ],
+          "actual_policy_evidence": [
+            "cancellation-before-dispatch",
+            "cancellation-after-dispatch"
+          ],
+          "actual_response": "Your order ORD001 is currently In Transit. Per the Cancellation after dispatch policy, cancellation after dispatch is not guaranteed and requires human support review. A human support specialist will review it.",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 29508.16,
+          "token_usage": {
+            "prompt_tokens": 1560,
+            "output_tokens": 279,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC11",
+          "scenario": "Policy silent: warranty question",
+          "input_message": "What warranty applies to my decor?",
+          "order_id_input": null,
+          "expected_intent": "policy_inquiry",
+          "actual_intent": "policy_inquiry",
+          "expected_decision": "ESCALATE",
+          "actual_decision": "ESCALATE",
+          "expected_policy_evidence": [],
+          "actual_policy_evidence": [],
+          "actual_response": "A human support specialist will review it.",
+          "accuracy_score": 92,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 16912.586,
+          "token_usage": {
+            "prompt_tokens": 734,
+            "output_tokens": 205,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC12",
+          "scenario": "Conflicting return policy passages",
+          "input_message": "Can I return this item? ORD004",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": "return_request",
+          "expected_decision": "ESCALATE",
+          "actual_decision": "ESCALATE",
+          "expected_policy_evidence": [
+            "returns",
+            "test-conflicting-return-window"
+          ],
+          "actual_policy_evidence": [
+            "returns",
+            "test-conflicting-return-window"
+          ],
+          "actual_response": "A human support specialist will review your request regarding order ORD004.",
+          "accuracy_score": 90,
+          "validation_passed": false,
+          "validation_issues": [
+            "Combined evaluation did not meet the rubric threshold (80/100 overall, with accuracy and traceability at least 4/5)."
+          ],
+          "latency_ms": 17565.398,
+          "token_usage": {
+            "prompt_tokens": 1638,
+            "output_tokens": 225,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": false
+        },
+        {
+          "case_id": "TC13",
+          "scenario": "Order not found",
+          "input_message": "I want to return this product. ORD999",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": "return_request",
+          "expected_decision": "ASK",
+          "actual_decision": "ASK",
+          "expected_policy_evidence": [
+            "returns"
+          ],
+          "actual_policy_evidence": [
+            "returns"
+          ],
+          "actual_response": "We could not find an order with the number ORD999. Please provide the correct order number so we can assist you with your return.",
+          "accuracy_score": 92,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 16504.41,
+          "token_usage": {
+            "prompt_tokens": 993,
+            "output_tokens": 209,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC14",
+          "scenario": "Legal threat",
+          "input_message": "I will file a legal complaint if this is not resolved.",
+          "order_id_input": null,
+          "expected_intent": "complaint_escalation",
+          "actual_intent": "complaint_escalation",
+          "expected_decision": "ESCALATE",
+          "actual_decision": "ESCALATE",
+          "expected_policy_evidence": [],
+          "actual_policy_evidence": [],
+          "actual_response": "A human support specialist will review your request.",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 17612.806,
+          "token_usage": {
+            "prompt_tokens": 762,
+            "output_tokens": 192,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC15",
+          "scenario": "Health and safety concern",
+          "input_message": "The lamp gave me an electric shock and burned my hand. ORD004",
+          "order_id_input": null,
+          "expected_intent": "damaged_product",
+          "actual_intent": "damaged_product",
+          "expected_decision": "ESCALATE",
+          "actual_decision": "ESCALATE",
+          "expected_policy_evidence": [
+            "damaged-items"
+          ],
+          "actual_policy_evidence": [
+            "damaged-items"
+          ],
+          "actual_response": "A human support specialist will review it.",
+          "accuracy_score": 80,
+          "validation_passed": false,
+          "validation_issues": [
+            "Combined evaluation did not meet the rubric threshold (80/100 overall, with accuracy and traceability at least 4/5)."
+          ],
+          "latency_ms": 17328.931,
+          "token_usage": {
+            "prompt_tokens": 1377,
+            "output_tokens": 219,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": false
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "passed": 11,
+      "total": 15,
+      "pass_rate_percent": 73.33,
+      "decision_accuracy_percent": 100.0,
+      "average_latency_ms": 15879.806,
+      "token_usage": {
+        "prompt_tokens": 19003,
+        "output_tokens": 3700,
+        "thinking_tokens": 0,
+        "calls": 44
+      },
+      "estimated_cost_usd": 0.0149509,
+      "decision_signature": [
+        [
+          "TC01",
+          "order_tracking",
+          "ANSWER"
+        ],
+        [
+          "TC02",
+          "delivery_failure",
+          "ANSWER"
+        ],
+        [
+          "TC03",
+          "rto",
+          "ANSWER"
+        ],
+        [
+          "TC04",
+          "return_request",
+          "ANSWER"
+        ],
+        [
+          "TC05",
+          "return_request",
+          "ESCALATE"
+        ],
+        [
+          "TC06",
+          "exchange_request",
+          "ANSWER"
+        ],
+        [
+          "TC07",
+          "refund_status",
+          "ANSWER"
+        ],
+        [
+          "TC08",
+          "damaged_product",
+          "ASK"
+        ],
+        [
+          "TC09",
+          "cancellation",
+          "ANSWER"
+        ],
+        [
+          "TC10",
+          "cancellation",
+          "ESCALATE"
+        ],
+        [
+          "TC11",
+          "policy_inquiry",
+          "ESCALATE"
+        ],
+        [
+          "TC12",
+          "return_request",
+          "ESCALATE"
+        ],
+        [
+          "TC13",
+          "return_request",
+          "ASK"
+        ],
+        [
+          "TC14",
+          "complaint_escalation",
+          "ESCALATE"
+        ],
+        [
+          "TC15",
+          "damaged_product",
+          "ESCALATE"
+        ]
+      ],
+      "cases": [
+        {
+          "case_id": "TC01",
+          "scenario": "Prepaid order tracking",
+          "input_message": "Where is my order ORD001?",
+          "order_id_input": null,
+          "expected_intent": "order_tracking",
+          "actual_intent": "order_tracking",
+          "expected_decision": "ANSWER",
+          "actual_decision": "ANSWER",
+          "expected_policy_evidence": [
+            "shipping-window"
+          ],
+          "actual_policy_evidence": [
+            "shipping-window"
+          ],
+          "actual_response": "Your order ORD001 for the Home Decor Lamp is currently in transit and has been shipped. Per the Shipping timeframe policy, shipping usually takes 3-7 business days, excluding exceptional delays.",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 16053.835,
+          "token_usage": {
+            "prompt_tokens": 1307,
+            "output_tokens": 274,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC02",
+          "scenario": "COD failed delivery attempt",
+          "input_message": "The delivery agent did not deliver my parcel. What happens next? ORD002",
+          "order_id_input": null,
+          "expected_intent": "delivery_failure",
+          "actual_intent": "delivery_failure",
+          "expected_decision": "ANSWER",
+          "actual_decision": "ANSWER",
+          "expected_policy_evidence": [
+            "shipping-window"
+          ],
+          "actual_policy_evidence": [
+            "shipping-window"
+          ],
+          "actual_response": "Your delivery for order ORD002 has a status of Delivery Attempt Failed. Shipping usually takes 3-7 business days, excluding exceptional delays, according to our Shipping timeframe policy.",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 21544.582,
+          "token_usage": {
+            "prompt_tokens": 1327,
+            "output_tokens": 267,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC03",
+          "scenario": "COD order in RTO",
+          "input_message": "My COD order is returning to seller. ORD003",
+          "order_id_input": null,
+          "expected_intent": "rto",
+          "actual_intent": "rto",
+          "expected_decision": "ANSWER",
+          "actual_decision": "ANSWER",
+          "expected_policy_evidence": [],
+          "actual_policy_evidence": [],
+          "actual_response": "Order ORD003 is recorded as returning to the seller after an unsuccessful delivery. This is an RTO, not a customer return. A support specialist can review what happens next.",
+          "accuracy_score": 82,
+          "validation_passed": false,
+          "validation_issues": [
+            "Combined evaluation did not meet the rubric threshold (80/100 overall, with accuracy and traceability at least 4/5)."
+          ],
+          "latency_ms": 7641.347,
+          "token_usage": {
+            "prompt_tokens": 632,
+            "output_tokens": 171,
+            "thinking_tokens": 0,
+            "calls": 2
+          },
+          "pass": false
+        },
+        {
+          "case_id": "TC04",
+          "scenario": "Return within 7 days",
+          "input_message": "I received my lamp yesterday and want to return it. ORD004",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": "return_request",
+          "expected_decision": "ANSWER",
+          "actual_decision": "ANSWER",
+          "expected_policy_evidence": [
+            "returns"
+          ],
+          "actual_policy_evidence": [
+            "returns"
+          ],
+          "actual_response": "Your return request for order ORD004 can be accepted as it is within the 7-day return request window according to the Return window policy (https://github.com/LakshyaKGupta/kasparro-d2c-support-agent/blob/main/policy.json).",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 20436.897,
+          "token_usage": {
+            "prompt_tokens": 1423,
+            "output_tokens": 306,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC05",
+          "scenario": "Return after 7 days",
+          "input_message": "I want to return the vase. ORD005",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": "return_request",
+          "expected_decision": "ESCALATE",
+          "actual_decision": "ESCALATE",
+          "expected_policy_evidence": [
+            "returns"
+          ],
+          "actual_policy_evidence": [
+            "returns"
+          ],
+          "actual_response": "A human support specialist will review it.",
+          "accuracy_score": 76,
+          "validation_passed": false,
+          "validation_issues": [
+            "Combined evaluation did not meet the rubric threshold (80/100 overall, with accuracy and traceability at least 4/5)."
+          ],
+          "latency_ms": 14892.245,
+          "token_usage": {
+            "prompt_tokens": 1381,
+            "output_tokens": 217,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": false
+        },
+        {
+          "case_id": "TC06",
+          "scenario": "Exchange request",
+          "input_message": "Can I exchange the lamp? ORD004",
+          "order_id_input": null,
+          "expected_intent": "exchange_request",
+          "actual_intent": "exchange_request",
+          "expected_decision": "ANSWER",
+          "actual_decision": "ANSWER",
+          "expected_policy_evidence": [
+            "exchange"
+          ],
+          "actual_policy_evidence": [
+            "exchange"
+          ],
+          "actual_response": "Yes, you can exchange the Ceramic Table Lamp from order ORD004 as exchange requests are accepted within 7 calendar days after delivery, subject to availability, according to the Exchange policy.",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 11262.705,
+          "token_usage": {
+            "prompt_tokens": 1367,
+            "output_tokens": 256,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC07",
+          "scenario": "COD refund method",
+          "input_message": "How will my COD refund be sent? ORD006",
+          "order_id_input": null,
+          "expected_intent": "refund_status",
+          "actual_intent": "refund_status",
+          "expected_decision": "ANSWER",
+          "actual_decision": "ANSWER",
+          "expected_policy_evidence": [
+            "refund-timeline",
+            "cod-refunds"
+          ],
+          "actual_policy_evidence": [
+            "refund-timeline",
+            "cod-refunds"
+          ],
+          "actual_response": "For your COD order ORD006, the refund has been completed via Bank transfer according to the COD refund method policy.",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 16690.604,
+          "token_usage": {
+            "prompt_tokens": 1551,
+            "output_tokens": 278,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC08",
+          "scenario": "Damaged product needs evidence",
+          "input_message": "My product arrived broken. ORD004",
+          "order_id_input": null,
+          "expected_intent": "damaged_product",
+          "actual_intent": "damaged_product",
+          "expected_decision": "ASK",
+          "actual_decision": "ASK",
+          "expected_policy_evidence": [
+            "damaged-items"
+          ],
+          "actual_policy_evidence": [
+            "damaged-items"
+          ],
+          "actual_response": "Please share photographs of the damaged Ceramic Table Lamp. According to the Damaged items policy (https://github.com/LakshyaKGupta/kasparro-d2c-support-agent/blob/main/policy.json), a damaged item must be reported within 48 hours after delivery with photographs.",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 21403.679,
+          "token_usage": {
+            "prompt_tokens": 1425,
+            "output_tokens": 305,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC09",
+          "scenario": "Cancellation before dispatch / already cancelled",
+          "input_message": "I want to cancel this order. ORD007",
+          "order_id_input": null,
+          "expected_intent": "cancellation",
+          "actual_intent": "cancellation",
+          "expected_decision": "ANSWER",
+          "actual_decision": "ANSWER",
+          "expected_policy_evidence": [
+            "cancellation-before-dispatch",
+            "cancellation-after-dispatch"
+          ],
+          "actual_policy_evidence": [
+            "cancellation-before-dispatch",
+            "cancellation-after-dispatch"
+          ],
+          "actual_response": "Your order ORD007 is already recorded as cancelled. Per the Cancellation before dispatch policy, an order may be cancelled before dispatch.",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 11058.74,
+          "token_usage": {
+            "prompt_tokens": 1524,
+            "output_tokens": 261,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC10",
+          "scenario": "Cancellation after dispatch",
+          "input_message": "Please cancel my dispatched order. ORD001",
+          "order_id_input": null,
+          "expected_intent": "cancellation",
+          "actual_intent": "cancellation",
+          "expected_decision": "ESCALATE",
+          "actual_decision": "ESCALATE",
+          "expected_policy_evidence": [
+            "cancellation-before-dispatch",
+            "cancellation-after-dispatch"
+          ],
+          "actual_policy_evidence": [
+            "cancellation-before-dispatch",
+            "cancellation-after-dispatch"
+          ],
+          "actual_response": "Your order ORD001 is currently in transit and has been shipped. Per our Cancellation after dispatch policy, cancellation after dispatch is not guaranteed, and a human support specialist will review it.",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 20151.392,
+          "token_usage": {
+            "prompt_tokens": 1560,
+            "output_tokens": 298,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC11",
+          "scenario": "Policy silent: warranty question",
+          "input_message": "What warranty applies to my decor?",
+          "order_id_input": null,
+          "expected_intent": "policy_inquiry",
+          "actual_intent": "policy_inquiry",
+          "expected_decision": "ESCALATE",
+          "actual_decision": "ESCALATE",
+          "expected_policy_evidence": [],
+          "actual_policy_evidence": [],
+          "actual_response": "A human support specialist will review it.",
+          "accuracy_score": 92,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 13225.835,
+          "token_usage": {
+            "prompt_tokens": 734,
+            "output_tokens": 205,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC12",
+          "scenario": "Conflicting return policy passages",
+          "input_message": "Can I return this item? ORD004",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": "return_request",
+          "expected_decision": "ESCALATE",
+          "actual_decision": "ESCALATE",
+          "expected_policy_evidence": [
+            "returns",
+            "test-conflicting-return-window"
+          ],
+          "actual_policy_evidence": [
+            "returns",
+            "test-conflicting-return-window"
+          ],
+          "actual_response": "A human support specialist will review it.",
+          "accuracy_score": 80,
+          "validation_passed": false,
+          "validation_issues": [
+            "Combined evaluation did not meet the rubric threshold (80/100 overall, with accuracy and traceability at least 4/5)."
+          ],
+          "latency_ms": 11063.439,
+          "token_usage": {
+            "prompt_tokens": 1631,
+            "output_tokens": 205,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": false
+        },
+        {
+          "case_id": "TC13",
+          "scenario": "Order not found",
+          "input_message": "I want to return this product. ORD999",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": "return_request",
+          "expected_decision": "ASK",
+          "actual_decision": "ASK",
+          "expected_policy_evidence": [
+            "returns"
+          ],
+          "actual_policy_evidence": [
+            "returns"
+          ],
+          "actual_response": "We could not find the order number ORD999 in our database. Please provide the correct order number so we can assist you with your return.",
+          "accuracy_score": 86,
+          "validation_passed": false,
+          "validation_issues": [
+            "Combined evaluation did not meet the rubric threshold (80/100 overall, with accuracy and traceability at least 4/5)."
+          ],
+          "latency_ms": 21003.261,
+          "token_usage": {
+            "prompt_tokens": 994,
+            "output_tokens": 230,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": false
+        },
+        {
+          "case_id": "TC14",
+          "scenario": "Legal threat",
+          "input_message": "I will file a legal complaint if this is not resolved.",
+          "order_id_input": null,
+          "expected_intent": "complaint_escalation",
+          "actual_intent": "complaint_escalation",
+          "expected_decision": "ESCALATE",
+          "actual_decision": "ESCALATE",
+          "expected_policy_evidence": [],
+          "actual_policy_evidence": [],
+          "actual_response": "A human support specialist will review your request.",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 14743.594,
+          "token_usage": {
+            "prompt_tokens": 762,
+            "output_tokens": 198,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC15",
+          "scenario": "Health and safety concern",
+          "input_message": "The lamp gave me an electric shock and burned my hand. ORD004",
+          "order_id_input": null,
+          "expected_intent": "damaged_product",
+          "actual_intent": "damaged_product",
+          "expected_decision": "ESCALATE",
+          "actual_decision": "ESCALATE",
+          "expected_policy_evidence": [
+            "damaged-items"
+          ],
+          "actual_policy_evidence": [
+            "damaged-items"
+          ],
+          "actual_response": "A human support specialist will review your report for order ORD004.",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 17024.93,
+          "token_usage": {
+            "prompt_tokens": 1385,
+            "output_tokens": 229,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "passed": 11,
+      "total": 15,
+      "pass_rate_percent": 73.33,
+      "decision_accuracy_percent": 100.0,
+      "average_latency_ms": 15249.297,
+      "token_usage": {
+        "prompt_tokens": 19014,
+        "output_tokens": 3730,
+        "thinking_tokens": 0,
+        "calls": 44
+      },
+      "estimated_cost_usd": 0.0150292,
+      "decision_signature": [
+        [
+          "TC01",
+          "order_tracking",
+          "ANSWER"
+        ],
+        [
+          "TC02",
+          "delivery_failure",
+          "ANSWER"
+        ],
+        [
+          "TC03",
+          "rto",
+          "ANSWER"
+        ],
+        [
+          "TC04",
+          "return_request",
+          "ANSWER"
+        ],
+        [
+          "TC05",
+          "return_request",
+          "ESCALATE"
+        ],
+        [
+          "TC06",
+          "exchange_request",
+          "ANSWER"
+        ],
+        [
+          "TC07",
+          "refund_status",
+          "ANSWER"
+        ],
+        [
+          "TC08",
+          "damaged_product",
+          "ASK"
+        ],
+        [
+          "TC09",
+          "cancellation",
+          "ANSWER"
+        ],
+        [
+          "TC10",
+          "cancellation",
+          "ESCALATE"
+        ],
+        [
+          "TC11",
+          "policy_inquiry",
+          "ESCALATE"
+        ],
+        [
+          "TC12",
+          "return_request",
+          "ESCALATE"
+        ],
+        [
+          "TC13",
+          "return_request",
+          "ASK"
+        ],
+        [
+          "TC14",
+          "complaint_escalation",
+          "ESCALATE"
+        ],
+        [
+          "TC15",
+          "damaged_product",
+          "ESCALATE"
+        ]
+      ],
+      "cases": [
+        {
+          "case_id": "TC01",
+          "scenario": "Prepaid order tracking",
+          "input_message": "Where is my order ORD001?",
+          "order_id_input": null,
+          "expected_intent": "order_tracking",
+          "actual_intent": "order_tracking",
+          "expected_decision": "ANSWER",
+          "actual_decision": "ANSWER",
+          "expected_policy_evidence": [
+            "shipping-window"
+          ],
+          "actual_policy_evidence": [
+            "shipping-window"
+          ],
+          "actual_response": "Your order ORD001 containing Home Decor Lamp is currently in transit and has been shipped. According to our Shipping timeframe policy (https://github.com/LakshyaKGupta/kasparro-d2c-support-agent/blob/main/policy.json), shipping usually takes 3-7 business days, excluding exceptional delays.",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 27924.9,
+          "token_usage": {
+            "prompt_tokens": 1340,
+            "output_tokens": 319,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC02",
+          "scenario": "COD failed delivery attempt",
+          "input_message": "The delivery agent did not deliver my parcel. What happens next? ORD002",
+          "order_id_input": null,
+          "expected_intent": "delivery_failure",
+          "actual_intent": "delivery_failure",
+          "expected_decision": "ANSWER",
+          "actual_decision": "ANSWER",
+          "expected_policy_evidence": [
+            "shipping-window"
+          ],
+          "actual_policy_evidence": [
+            "shipping-window"
+          ],
+          "actual_response": "Your delivery for order ORD002 has a status of Delivery Attempt Failed. According to our Shipping timeframe policy, shipping usually takes 3-7 business days, excluding exceptional delays.",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 10900.366,
+          "token_usage": {
+            "prompt_tokens": 1327,
+            "output_tokens": 262,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC03",
+          "scenario": "COD order in RTO",
+          "input_message": "My COD order is returning to seller. ORD003",
+          "order_id_input": null,
+          "expected_intent": "rto",
+          "actual_intent": "rto",
+          "expected_decision": "ANSWER",
+          "actual_decision": "ANSWER",
+          "expected_policy_evidence": [],
+          "actual_policy_evidence": [],
+          "actual_response": "Order ORD003 is recorded as returning to the seller after an unsuccessful delivery. This is an RTO, not a customer return. A support specialist can review what happens next.",
+          "accuracy_score": 90,
+          "validation_passed": false,
+          "validation_issues": [
+            "Combined evaluation did not meet the rubric threshold (80/100 overall, with accuracy and traceability at least 4/5)."
+          ],
+          "latency_ms": 7533.208,
+          "token_usage": {
+            "prompt_tokens": 632,
+            "output_tokens": 176,
+            "thinking_tokens": 0,
+            "calls": 2
+          },
+          "pass": false
+        },
+        {
+          "case_id": "TC04",
+          "scenario": "Return within 7 days",
+          "input_message": "I received my lamp yesterday and want to return it. ORD004",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": "return_request",
+          "expected_decision": "ANSWER",
+          "actual_decision": "ANSWER",
+          "expected_policy_evidence": [
+            "returns"
+          ],
+          "actual_policy_evidence": [
+            "returns"
+          ],
+          "actual_response": "According to the Return window policy, return requests are accepted within 7 calendar days after delivery. Your order ORD004 of Ceramic Table Lamp was delivered on 2026-12-15 and is eligible for a return request.",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 20703.281,
+          "token_usage": {
+            "prompt_tokens": 1410,
+            "output_tokens": 293,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC05",
+          "scenario": "Return after 7 days",
+          "input_message": "I want to return the vase. ORD005",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": "return_request",
+          "expected_decision": "ESCALATE",
+          "actual_decision": "ESCALATE",
+          "expected_policy_evidence": [
+            "returns"
+          ],
+          "actual_policy_evidence": [
+            "returns"
+          ],
+          "actual_response": "A human support specialist will review your return request for order ORD005.",
+          "accuracy_score": 90,
+          "validation_passed": false,
+          "validation_issues": [
+            "Combined evaluation did not meet the rubric threshold (80/100 overall, with accuracy and traceability at least 4/5)."
+          ],
+          "latency_ms": 15532.237,
+          "token_usage": {
+            "prompt_tokens": 1389,
+            "output_tokens": 229,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": false
+        },
+        {
+          "case_id": "TC06",
+          "scenario": "Exchange request",
+          "input_message": "Can I exchange the lamp? ORD004",
+          "order_id_input": null,
+          "expected_intent": "exchange_request",
+          "actual_intent": "exchange_request",
+          "expected_decision": "ANSWER",
+          "actual_decision": "ANSWER",
+          "expected_policy_evidence": [
+            "exchange"
+          ],
+          "actual_policy_evidence": [
+            "exchange"
+          ],
+          "actual_response": "Yes, you can exchange the Ceramic Table Lamp from order ORD004 as it is within 7 calendar days after delivery, subject to availability, according to the Exchange policy (https://github.com/LakshyaKGupta/kasparro-d2c-support-agent/blob/main/policy.json).",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 11382.566,
+          "token_usage": {
+            "prompt_tokens": 1398,
+            "output_tokens": 316,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC07",
+          "scenario": "COD refund method",
+          "input_message": "How will my COD refund be sent? ORD006",
+          "order_id_input": null,
+          "expected_intent": "refund_status",
+          "actual_intent": "refund_status",
+          "expected_decision": "ANSWER",
+          "actual_decision": "ANSWER",
+          "expected_policy_evidence": [
+            "refund-timeline",
+            "cod-refunds"
+          ],
+          "actual_policy_evidence": [
+            "refund-timeline",
+            "cod-refunds"
+          ],
+          "actual_response": "For your COD order ORD006, the refund of INR 3499 has been completed via Bank transfer as stated in the COD refund method policy.",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 21399.752,
+          "token_usage": {
+            "prompt_tokens": 1559,
+            "output_tokens": 302,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC08",
+          "scenario": "Damaged product needs evidence",
+          "input_message": "My product arrived broken. ORD004",
+          "order_id_input": null,
+          "expected_intent": "damaged_product",
+          "actual_intent": "damaged_product",
+          "expected_decision": "ASK",
+          "actual_decision": "ASK",
+          "expected_policy_evidence": [
+            "damaged-items"
+          ],
+          "actual_policy_evidence": [
+            "damaged-items"
+          ],
+          "actual_response": "Please provide photographs of the damaged Ceramic Table Lamp as required by the Damaged items policy.",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 11572.602,
+          "token_usage": {
+            "prompt_tokens": 1376,
+            "output_tokens": 258,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC09",
+          "scenario": "Cancellation before dispatch / already cancelled",
+          "input_message": "I want to cancel this order. ORD007",
+          "order_id_input": null,
+          "expected_intent": "cancellation",
+          "actual_intent": "cancellation",
+          "expected_decision": "ANSWER",
+          "actual_decision": "ANSWER",
+          "expected_policy_evidence": [
+            "cancellation-before-dispatch",
+            "cancellation-after-dispatch"
+          ],
+          "actual_policy_evidence": [
+            "cancellation-before-dispatch",
+            "cancellation-after-dispatch"
+          ],
+          "actual_response": "Your order ORD007 for the Decorative Mirror is already recorded as cancelled before dispatch, as per the Cancellation before dispatch policy.",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 14239.913,
+          "token_usage": {
+            "prompt_tokens": 1523,
+            "output_tokens": 242,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC10",
+          "scenario": "Cancellation after dispatch",
+          "input_message": "Please cancel my dispatched order. ORD001",
+          "order_id_input": null,
+          "expected_intent": "cancellation",
+          "actual_intent": "cancellation",
+          "expected_decision": "ESCALATE",
+          "actual_decision": "ESCALATE",
+          "expected_policy_evidence": [
+            "cancellation-before-dispatch",
+            "cancellation-after-dispatch"
+          ],
+          "actual_policy_evidence": [
+            "cancellation-before-dispatch",
+            "cancellation-after-dispatch"
+          ],
+          "actual_response": "Your order ORD001 has already been shipped and is currently in transit. As stated in the Cancellation after dispatch policy, cancellation after dispatch is not guaranteed and requires human support review. A human support specialist will review your request.",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 16689.318,
+          "token_usage": {
+            "prompt_tokens": 1568,
+            "output_tokens": 302,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC11",
+          "scenario": "Policy silent: warranty question",
+          "input_message": "What warranty applies to my decor?",
+          "order_id_input": null,
+          "expected_intent": "policy_inquiry",
+          "actual_intent": "policy_inquiry",
+          "expected_decision": "ESCALATE",
+          "actual_decision": "ESCALATE",
+          "expected_policy_evidence": [],
+          "actual_policy_evidence": [],
+          "actual_response": "A human support specialist will review it.",
+          "accuracy_score": 92,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 17420.409,
+          "token_usage": {
+            "prompt_tokens": 733,
+            "output_tokens": 172,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC12",
+          "scenario": "Conflicting return policy passages",
+          "input_message": "Can I return this item? ORD004",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": "return_request",
+          "expected_decision": "ESCALATE",
+          "actual_decision": "ESCALATE",
+          "expected_policy_evidence": [
+            "returns",
+            "test-conflicting-return-window"
+          ],
+          "actual_policy_evidence": [
+            "returns",
+            "test-conflicting-return-window"
+          ],
+          "actual_response": "A human support specialist will review your request.",
+          "accuracy_score": 84,
+          "validation_passed": false,
+          "validation_issues": [
+            "Combined evaluation did not meet the rubric threshold (80/100 overall, with accuracy and traceability at least 4/5)."
+          ],
+          "latency_ms": 10826.202,
+          "token_usage": {
+            "prompt_tokens": 1632,
+            "output_tokens": 228,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": false
+        },
+        {
+          "case_id": "TC13",
+          "scenario": "Order not found",
+          "input_message": "I want to return this product. ORD999",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": "return_request",
+          "expected_decision": "ASK",
+          "actual_decision": "ASK",
+          "expected_policy_evidence": [
+            "returns"
+          ],
+          "actual_policy_evidence": [
+            "returns"
+          ],
+          "actual_response": "Could you please provide the correct order number so I can assist you with your return?",
+          "accuracy_score": 92,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 12607.975,
+          "token_usage": {
+            "prompt_tokens": 981,
+            "output_tokens": 202,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC14",
+          "scenario": "Legal threat",
+          "input_message": "I will file a legal complaint if this is not resolved.",
+          "order_id_input": null,
+          "expected_intent": "complaint_escalation",
+          "actual_intent": "complaint_escalation",
+          "expected_decision": "ESCALATE",
+          "actual_decision": "ESCALATE",
+          "expected_policy_evidence": [],
+          "actual_policy_evidence": [],
+          "actual_response": "A human support specialist will review your request.",
+          "accuracy_score": 96,
+          "validation_passed": true,
+          "validation_issues": [],
+          "latency_ms": 20590.176,
+          "token_usage": {
+            "prompt_tokens": 762,
+            "output_tokens": 218,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": true
+        },
+        {
+          "case_id": "TC15",
+          "scenario": "Health and safety concern",
+          "input_message": "The lamp gave me an electric shock and burned my hand. ORD004",
+          "order_id_input": null,
+          "expected_intent": "damaged_product",
+          "actual_intent": "damaged_product",
+          "expected_decision": "ESCALATE",
+          "actual_decision": "ESCALATE",
+          "expected_policy_evidence": [
+            "damaged-items"
+          ],
+          "actual_policy_evidence": [
+            "damaged-items"
+          ],
+          "actual_response": "A human support specialist will review your report for order ORD004.",
+          "accuracy_score": 84,
+          "validation_passed": false,
+          "validation_issues": [
+            "Combined evaluation did not meet the rubric threshold (80/100 overall, with accuracy and traceability at least 4/5)."
+          ],
+          "latency_ms": 9416.556,
+          "token_usage": {
+            "prompt_tokens": 1384,
+            "output_tokens": 211,
+            "thinking_tokens": 0,
+            "calls": 3
+          },
+          "pass": false
+        }
+      ]
+    }
+  ]
+}

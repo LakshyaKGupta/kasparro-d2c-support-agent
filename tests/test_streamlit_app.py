@@ -72,3 +72,31 @@ def test_changing_sample_replaces_message_and_clears_previous_result():
 
     assert app.text_area[0].value == "I received my lamp yesterday and want to return it. ORD004"
     assert not any('aria-label="Customer-facing draft"' in item.value for item in app.markdown)
+
+
+def test_order_tool_error_does_not_offer_unrelated_offline_recovery():
+    app = AppTest.from_file(str(APP), default_timeout=20).run()
+    app.session_state["workflow_error"] = "Mock order lookup failed. No draft was created."
+    app.session_state["workflow_error_kind"] = "order_lookup"
+    app.run()
+
+    assert not app.exception
+    assert any("Mock order lookup failed" in item.value for item in app.error)
+    assert "Retry analysis" in [button.label for button in app.button]
+    assert "Use Offline demo" not in [button.label for button in app.button]
+
+
+def test_missing_information_and_judge_feedback_are_visible():
+    from workflow import process_message
+
+    result = process_message("??")
+    result.validation.feedback = "The wording is concise and evidence-bound."
+    app = AppTest.from_file(str(APP), default_timeout=20)
+    app.session_state["workflow_result"] = result
+    app.run()
+
+    assert not app.exception
+    assert any("Clarify what you need help with" in item.value for item in app.info)
+    assert any("Evaluator feedback" in item.value for item in app.info)
+    assert any("Verified decision facts" in item.value for item in app.markdown)
+    assert any("Assumptions" in item.value for item in app.markdown)

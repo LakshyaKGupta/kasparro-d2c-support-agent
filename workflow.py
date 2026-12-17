@@ -9,7 +9,7 @@ from agent import OfflineProvider, SupportProvider, resolve_order_id
 from decision_engine import decide
 from evaluator import evaluate_draft, merge_llm_judge
 from models import Action, Classification, DecisionResult, DraftOutput, Order, ValidationReport
-from order_store import OrderStore
+from order_store import OrderStore, OrderStoreError
 from policy_store import PolicyStore
 
 
@@ -46,7 +46,12 @@ def process_message(
     classification = provider.classify(message, provided_order_id)
     resolved_id, order_id_conflict = resolve_order_id(message, provided_order_id)
     classification.order_id = resolved_id or classification.order_id
-    order = order_store.get_order(classification.order_id)
+    try:
+        order = order_store.get_order(classification.order_id)
+    except Exception as exc:
+        if isinstance(exc, OrderStoreError):
+            raise
+        raise OrderStoreError("Mock order lookup tool failed safely.") from exc
     if classification.confidence < 0.65 and not classification.missing_information:
         classification.missing_information.append("Clarify the type of help you need.")
 

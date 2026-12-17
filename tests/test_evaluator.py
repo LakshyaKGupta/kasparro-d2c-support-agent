@@ -1,5 +1,5 @@
-from evaluator import evaluate_draft, score_rubric
-from models import Action, Classification, DecisionResult, Intent
+from evaluator import evaluate_draft, merge_llm_judge, score_rubric
+from models import Action, Classification, DecisionResult, Intent, LLMJudgeResult
 
 
 def context():
@@ -20,6 +20,7 @@ def context():
         "name": "Refunds",
         "text": "Refunds are processed 5-7 business days after approved return inspection.",
         "source_id": "UrbanNest fictional policy v1",
+        "source_url": "https://example.test/policy.json",
         "retrieved_at": "2026-12-17",
     }]
     order = {"order_id": "ORD006", "order_status": "Refunded", "refund_status": "Completed"}
@@ -116,11 +117,12 @@ def test_rejects_completed_refund_method_missing_from_order_record():
         "name": "COD refund method",
         "text": "For COD orders, a refund may be issued as store credit or bank transfer after verification.",
         "source_id": "UrbanNest fictional policy v1",
+        "source_url": "https://example.test/policy.json",
         "retrieved_at": "2026-12-17",
     }
     cod_order = {**order, "payment_method": "COD", "refund_method": None}
     report = evaluate_draft(
-        "Your COD refund has been completed via bank transfer.",
+        "Your COD refund has been completed via bank transfer under the COD refund method policy.",
         classification,
         decision,
         cod_order,
@@ -139,11 +141,12 @@ def test_accepts_completed_refund_method_when_order_record_supports_it():
         "name": "COD refund method",
         "text": "For COD orders, a refund may be issued as store credit or bank transfer after verification.",
         "source_id": "UrbanNest fictional policy v1",
+        "source_url": "https://example.test/policy.json",
         "retrieved_at": "2026-12-17",
     }
     cod_order = {**order, "payment_method": "COD", "refund_method": "Bank transfer"}
     report = evaluate_draft(
-        "Your COD refund has been completed via bank transfer.",
+        "Your COD refund has been completed via bank transfer under the COD refund method policy.",
         classification,
         decision,
         cod_order,
@@ -151,3 +154,80 @@ def test_accepts_completed_refund_method_when_order_record_supports_it():
     )
 
     assert report.passed
+
+
+def test_llm_judge_thresholds_and_feedback_are_enforced():
+    classification, decision, order, policy = context()
+    report = evaluate_draft(
+        "The Refunds policy confirms your refund is completed. Please contact us if you need anything else.",
+        classification, decision, order, policy,
+    )
+    judge = LLMJudgeResult(
+        policy_order_accuracy=3,
+        decision_correctness=5,
+        helpfulness=1,
+        source_traceability=5,
+        tone_concision=1,
+        feedback="The draft does not cite the supporting passage.",
+    )
+
+    merged = merge_llm_judge(report, judge)
+
+    assert merged.overall_score < 80
+    assert not merged.passed
+    assert merged.feedback == "The draft does not cite the supporting passage."
+
+
+def test_judge_low_traceability_is_diagnostic_when_code_check_passes():
+    classification, decision, order, policy = context()
+    report = evaluate_draft(
+        "The Refunds policy confirms your refund is completed. Please contact us if you need anything else.",
+        classification, decision, order, policy,
+    )
+    judge = LLMJudgeResult(
+        policy_order_accuracy=5,
+        decision_correctness=5,
+        helpfulness=5,
+        source_traceability=3,
+        tone_concision=5,
+        feedback="No source citation.",
+    )
+
+    merged = merge_llm_judge(report, judge)
+
+    assert merged.passed  # The code-owned evidence check overrides this diagnostic judge dimension.
+    assert merged.scores["source_traceability"] == 5
+    assert merged.llm_judge_scores["source_traceability"] == 3
+
+
+def test_final_decision_score_uses_deterministic_action_check():
+    classification, decision, order, policy = context()
+    report = evaluate_draft(
+        "The Refunds policy confirms your refund is completed. Please contact us if you need anything else.",
+        classification, decision, order, policy,
+    )
+    judge = LLMJudgeResult(
+        policy_order_accuracy=5, decision_correctness=1, helpfulness=4,
+        source_traceability=5, tone_concision=5,
+        feedback="The judge score conflicts with its own dimensions.",
+    )
+
+    merged = merge_llm_judge(report, judge)
+
+    assert merged.passed
+    assert merged.overall_score == report.overall_score
+    assert merged.scores["decision_correctness"] == report.scores["decision_correctness"]
+    assert merged.llm_judge_scores["decision_correctness"] == 1
+    assert merged.llm_judge_overall_score == 76
+    assert merged.llm_judge_passed is False
+
+
+def test_generic_policy_claim_without_named_policy_fails_traceability():
+    classification, decision, order, policy = context()
+    report = evaluate_draft(
+        "Our policy confirms your refund is completed. Please contact us if you need anything else.",
+        classification, decision, order, policy,
+    )
+    assert report.scores["source_traceability"] == 1
+    assert not report.passed
+    assert any("does not name retrieved evidence" in issue for issue in report.issues)

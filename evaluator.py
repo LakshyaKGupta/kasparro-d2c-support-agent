@@ -87,10 +87,10 @@ def evaluate_draft(
     if sensitive_request:
         issues.append("Draft requests sensitive authentication or payment credentials.")
 
-    policy_claim = bool(re.search(r"\b(policy|return window|refund|exchange|business days|within \d+ days)\b", text))
-    traceable = not policy_claim or any(row.get("source_id") and row.get("retrieved_at") and row.get("text") for row in evidence)
+    policy_claim = bool(re.search(r"\bpolicy\b", text)) or bool(required_groups)
+    traceable = not policy_claim or _has_named_policy_source(draft, evidence)
     if not traceable:
-        issues.append("Policy claim has no source ID, retrieval date, and supporting passage.")
+        issues.append("Policy claim does not name retrieved evidence with a source URL, retrieval date, and supporting passage.")
 
     decision_correct = _mandatory_decision_check(classification, decision, order, evidence, message, as_of)
     if not decision_correct:
@@ -107,7 +107,14 @@ def evaluate_draft(
         "tone_concision": _tone_score(draft),
     }
     overall = score_rubric(scores)
-    passed = not issues and not unsupported and decision_correct and not sensitive_request
+    score_gate_passed = (
+        overall >= 80
+        and scores["policy_order_accuracy"] >= 4
+        and scores["source_traceability"] >= 4
+    )
+    if not score_gate_passed:
+        issues.append("Draft did not meet the rubric threshold (80/100 overall, with accuracy and traceability at least 4/5).")
+    passed = not issues and not unsupported and decision_correct and not sensitive_request and score_gate_passed
     return ValidationReport(
         passed=passed,
         issues=issues,
@@ -141,26 +148,46 @@ def merge_llm_judge(report: ValidationReport, judge) -> ValidationReport:
         issues.append("LLM evaluator flagged a missed escalation.")
     if judge.sensitive_information_request:
         issues.append("LLM evaluator flagged a sensitive information request.")
-    combined_scores = {
-        key: min(report.scores[key], value)
-        for key, value in {
-            "policy_order_accuracy": judge.policy_order_accuracy,
-            "decision_correctness": judge.decision_correctness,
-            "helpfulness": judge.helpfulness,
-            "source_traceability": judge.source_traceability,
-            "tone_concision": judge.tone_concision,
-        }.items()
+    judge_scores = {
+        key: getattr(judge, key)
+        for key in (
+            "policy_order_accuracy",
+            "decision_correctness",
+            "helpfulness",
+            "source_traceability",
+            "tone_concision",
+        )
     }
+    combined_scores = {
+        key: (
+            report.scores[key]
+            if key in {"decision_correctness", "source_traceability"}
+            else min(report.scores[key], value)
+        )
+        for key, value in judge_scores.items()
+    }
+    overall = score_rubric(combined_scores)
+    score_gate_passed = (
+        overall >= 80
+        and combined_scores["policy_order_accuracy"] >= 4
+        and combined_scores["source_traceability"] >= 4
+    )
+    if not score_gate_passed:
+        issues.append("Combined evaluation did not meet the rubric threshold (80/100 overall, with accuracy and traceability at least 4/5).")
     return report.model_copy(update={
-        "passed": report.passed and not critical,
+        "passed": report.passed and not critical and score_gate_passed,
         "issues": issues,
         "fabricated_policy": report.fabricated_policy or judge.fabricated_policy,
         "overpromises": report.overpromises or judge.overpromises,
         "decision_correct": report.decision_correct and not judge.decision_missed,
         "sensitive_information_request": report.sensitive_information_request or judge.sensitive_information_request,
         "scores": combined_scores,
-        "overall_score": score_rubric(combined_scores),
+        "overall_score": overall,
         "evaluator": "deterministic + Gemini",
+        "feedback": judge.feedback.strip(),
+        "llm_judge_scores": judge_scores,
+        "llm_judge_overall_score": judge.overall_score,
+        "llm_judge_passed": judge.passed,
     })
 
 
@@ -246,6 +273,31 @@ def _policy_groups_claimed(text: str) -> set[str]:
     if re.search(r"\bpersonalised products?\b.{0,30}\bnon-returnable\b", text):
         groups.add("non_returnable")
     return groups
+
+
+def _has_named_policy_source(draft: str, evidence: list[dict[str, Any]]) -> bool:
+    text = re.sub(r"[^a-z0-9]+", " ", draft.lower()).strip()
+    aliases = {
+        "return_window": ("return window", "returns"),
+        "exchange": ("exchange",),
+        "damage_reporting": ("damaged items",),
+        "refund_timeline": ("refund timeline",),
+        "cod_refund_method": ("cod refund method",),
+        "cancellation": ("cancellation before dispatch",),
+        "post_dispatch_cancellation": ("cancellation after dispatch",),
+        "non_returnable": ("personalised products", "personalized products"),
+        "shipping_window": ("shipping timeframe", "shipping window"),
+    }
+    for row in evidence:
+        if not all(row.get(field) for field in ("source_id", "source_url", "retrieved_at", "text")):
+            continue
+        names = [str(row.get("name", "")), str(row.get("policy_id", "")).replace("-", " ")]
+        names.extend(aliases.get(str(row.get("group", "")), ()))
+        for name in names:
+            normalized = re.sub(r"[^a-z0-9]+", " ", name.lower()).strip()
+            if normalized and re.search(rf"\b{re.escape(normalized)}\b", text):
+                return True
+    return False
 
 
 def _check_verified_order_claims(draft: str, order: Order | dict[str, Any], known_orders) -> list[str]:

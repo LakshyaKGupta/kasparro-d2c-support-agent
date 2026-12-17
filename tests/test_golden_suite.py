@@ -34,6 +34,7 @@ def test_all_golden_scenarios_match_expected_intent_decision_and_evidence():
         assert set(case["expected_policy_ids"]).issubset(actual_policy_ids), case["case_id"]
         assert result.validation.passed, (case["case_id"], result.validation.issues)
         assert result.review_status == "Pending human review" or result.decision.action is Action.ESCALATE
+    assert any("health" in case["scenario"].lower() for case in suite["cases"])
 
 
 def test_both_negative_controls_are_rejected():
@@ -72,3 +73,14 @@ def test_hypothetical_cod_return_separates_policy_from_completed_order_status():
     assert "already" in result.draft.draft.lower()
     assert "bank transfer" in result.draft.draft.lower()
     assert result.validation.passed
+
+
+def test_customer_facing_policy_reply_names_the_policy_used():
+    result = process_message(
+        "I received my lamp yesterday and want to return it. ORD004",
+        order_store=OrderStore.from_file(ROOT / "mock_orders.json"),
+        policy_store=PolicyStore.from_file(ROOT / "policy.json"),
+        provider=OfflineProvider(),
+        as_of=date(2026, 12, 17),
+    )
+    assert "Returns policy" in result.draft.draft
