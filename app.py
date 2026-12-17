@@ -1,6 +1,7 @@
 """Streamlit review console for the UrbanNest support-agent assignment."""
 
 import json
+from html import escape
 import os
 from pathlib import Path
 
@@ -33,20 +34,50 @@ def load_cases() -> dict:
 st.markdown(
     """
     <style>
-    .block-container { max-width: 1180px; padding-top: 2rem; padding-bottom: 3rem; }
-    [data-testid="stAppViewContainer"] { background: #f7f7f4; }
+    :root { color-scheme: light; }
+    .block-container { max-width: 1180px; padding: 1.75rem 2rem 3rem; }
+    [data-testid="stAppViewContainer"] { background: #f7f7f4; color: #1e2c25; }
     [data-testid="stHeader"] { background: transparent; }
-    .brandline { color: #315b49; font-size: .78rem; letter-spacing: .14em; font-weight: 700; text-transform: uppercase; }
-    .subtle { color: #66736c; }
-    .result-card { border: 1px solid #e5e8e2; border-radius: 14px; padding: 1.1rem 1.2rem; background: #fff; }
-    .notice { background: #edf3ee; border-left: 4px solid #315b49; border-radius: 5px; padding: .75rem 1rem; color: #294b3c; }
-    div[data-testid="stMetric"] { background: white; border: 1px solid #e5e8e2; padding: 1rem; border-radius: 12px; }
+    .stApp, .stApp h1, .stApp h2, .stApp h3, .stApp h4,
+    .stApp label, .stApp p, .stApp [data-testid="stCaptionContainer"] {
+        color: #1e2c25;
+    }
+    .stApp [data-testid="stCaptionContainer"] { color: #526158; }
+    div[data-baseweb="input"] input,
+    div[data-baseweb="textarea"] textarea,
+    div[data-baseweb="select"] > div {
+        background: #fff !important;
+        color: #1e2c25 !important;
+        border-color: #b8c5bc !important;
+    }
+    div[data-baseweb="textarea"] textarea::placeholder,
+    div[data-baseweb="input"] input::placeholder { color: #65746a !important; opacity: 1; }
+    .stApp button[kind="primary"],
+    .stApp button[kind="primary"] *,
+    .stApp [data-testid="stFormSubmitButton"] button,
+    .stApp [data-testid="stFormSubmitButton"] button * { color: #fff !important; }
+    div[data-testid="stMetric"] {
+        background: #fff; border: 1px solid #dce4de; padding: 1rem; border-radius: 12px;
+    }
+    .notice {
+        background: #edf3ee; border: 1px solid #c7d7cb; border-radius: 10px;
+        padding: .8rem 1rem; color: #294b3c; line-height: 1.55;
+    }
+    .draft-text {
+        background: #fff; border: 1px solid #dce4de; border-radius: 12px;
+        padding: 1rem 1.1rem; color: #1e2c25; line-height: 1.65;
+        white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    :focus-visible { outline: 3px solid #315b49 !important; outline-offset: 2px; }
+    @media (max-width: 640px) {
+        .block-container { padding: 1.25rem 1rem 2rem; }
+        h1 { font-size: 2rem !important; }
+    }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-st.markdown('<div class="brandline">UrbanNest · Support operations</div>', unsafe_allow_html=True)
 st.title("Draft review")
 st.caption("Evidence-backed customer support drafts. Every outcome stays in this review workspace.")
 st.markdown(
@@ -172,7 +203,10 @@ if result:
             st.warning("No supporting policy passage was found for this question.")
 
     st.markdown("#### Draft reply")
-    st.text_area("Customer-facing draft", value=result.draft.draft, height=125, disabled=True, label_visibility="collapsed")
+    st.markdown(
+        f'<div class="draft-text">{escape(result.draft.draft)}</div>',
+        unsafe_allow_html=True,
+    )
     st.caption("This is a draft for review. It has not been sent.")
 
     metric_cols = st.columns(4)

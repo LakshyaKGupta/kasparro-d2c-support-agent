@@ -40,7 +40,7 @@ python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit. Without a Gemini key, the app opens in **Offline demo** mode and makes no model calls.
+Open the local URL printed by Streamlit. The app pins a high-contrast light theme for consistent text and control visibility. Without a Gemini key, it opens in **Offline demo** mode and makes no model calls.
 
 To enable Live Gemini, set a key in the current shell before starting Streamlit:
 
@@ -103,6 +103,7 @@ The live result is one interactive sample, not a live repeat-run or full golden-
 
 ```text
 app.py                         Streamlit review interface
+.streamlit/config.toml         Consistent light theme and accessible contrast
 agent.py                       Offline and Gemini providers
 decision_engine.py             Deterministic ANSWER / ASK / ESCALATE rules
 evaluator.py                    Claim checks and weighted rubric
