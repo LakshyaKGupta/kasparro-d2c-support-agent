@@ -91,7 +91,7 @@ def test_missing_information_and_judge_feedback_are_visible():
 
     result = process_message("??")
     result.validation.feedback = "The wording is concise and evidence-bound."
-    app = AppTest.from_file(str(APP), default_timeout=20)
+    app = AppTest.from_file(str(APP), default_timeout=20).run()
     app.session_state["workflow_result"] = result
     app.run()
 
@@ -100,3 +100,22 @@ def test_missing_information_and_judge_feedback_are_visible():
     assert any("Evaluator feedback" in item.value for item in app.info)
     assert any("Verified decision facts" in item.value for item in app.markdown)
     assert any("Assumptions" in item.value for item in app.markdown)
+
+
+def test_missing_order_number_says_lookup_was_not_performed():
+    app = AppTest.from_file(str(APP), default_timeout=20).run()
+    app.text_area[0].set_value("I want to return it, but I can't find the order number.")
+    app.button[0].click().run()
+
+    assert not app.exception
+    assert any("No order lookup ran" in item.value for item in app.info)
+    assert any("Share the order number" in item.value for item in app.info)
+
+
+def test_unknown_order_number_says_it_was_not_found():
+    app = AppTest.from_file(str(APP), default_timeout=20).run()
+    app.text_area[0].set_value("Where is my order ORD999?")
+    app.button[0].click().run()
+
+    assert not app.exception
+    assert any("ORD999 was not found" in item.value for item in app.info)

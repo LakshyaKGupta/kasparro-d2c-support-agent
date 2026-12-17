@@ -1,5 +1,11 @@
 from scripts import run_golden_suite
-from scripts.run_golden_suite import estimate_cost
+from scripts.run_golden_suite import (
+    _http_status,
+    estimate_cost,
+    estimate_measured_cost,
+    summarize_decision_accuracy,
+    summarize_decision_stability,
+)
 from models import LLMJudgeResult
 from order_store import OrderStore
 from policy_store import PolicyStore
@@ -17,6 +23,61 @@ def test_gemini_cost_estimate_includes_thinking_tokens():
 
 def test_cost_is_unavailable_for_unpriced_or_unknown_model():
     assert estimate_cost("unknown-model", {"prompt_tokens": 100, "output_tokens": 100}) is None
+
+
+def test_measured_cost_is_unavailable_when_provider_returns_no_usage():
+    assert estimate_measured_cost(
+        "gemini-3.5-flash-lite",
+        {"prompt_tokens": 0, "output_tokens": 0, "thinking_tokens": 0, "calls": 0},
+    ) is None
+
+
+def test_provider_status_is_safely_recorded_without_response_body():
+    error = RuntimeError("do not store provider body")
+    error.code = 429
+
+    assert _http_status(error) == 429
+    assert "provider body" not in str(_http_status(error))
+
+
+def test_decision_accuracy_excludes_cases_without_a_model_decision():
+    accuracy, observed = summarize_decision_accuracy([
+        {"expected_decision": "ANSWER", "actual_decision": None},
+        {"expected_decision": "ANSWER", "actual_decision": "ANSWER"},
+    ])
+
+    assert accuracy == 100.0
+    assert observed == 1
+
+
+def test_decision_accuracy_is_unavailable_when_all_live_cases_fail():
+    accuracy, observed = summarize_decision_accuracy([
+        {"expected_decision": "ANSWER", "actual_decision": None},
+        {"expected_decision": "ESCALATE", "actual_decision": None},
+    ])
+
+    assert accuracy is None
+    assert observed == 0
+
+
+def test_stability_is_unavailable_without_completed_decisions():
+    result, observed = summarize_decision_stability(
+        [{"cases": [{"case_id": "TC01", "actual_intent": None, "actual_decision": None}]}],
+        ["TC01"],
+    )
+
+    assert result is None
+    assert observed == 0
+
+
+def test_stability_is_not_claimed_from_a_single_run():
+    result, observed = summarize_decision_stability(
+        [{"cases": [{"case_id": "TC01", "actual_intent": "order_tracking", "actual_decision": "ANSWER"}]}],
+        ["TC01"],
+    )
+
+    assert result is None
+    assert observed == 1
 
 
 def test_live_runner_records_a_failed_case_and_continues(monkeypatch):

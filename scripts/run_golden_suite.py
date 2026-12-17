@@ -9,6 +9,7 @@ import sys
 from datetime import date
 from pathlib import Path
 from time import perf_counter
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -36,7 +37,7 @@ def run_case(case, orders, policies, as_of, provider, live):
             policy_overrides=case.get("policy_overrides"),
         )
     except Exception as exc:
-        status = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+        status = _http_status(exc)
         return {
             "case_id": case["case_id"],
             "scenario": case["scenario"],
@@ -105,6 +106,8 @@ def run_suite(iterations: int = 3, live: bool = False) -> dict:
         for case in suite["cases"]:
             cases.append(run_case(case, orders, policies, as_of, provider, live))
         passed = sum(case["pass"] for case in cases)
+        decision_accuracy_percent, decision_accuracy_case_count = summarize_decision_accuracy(cases)
+        observed_intents = [case for case in cases if case.get("actual_intent") is not None]
         run_usage = {
             key: getattr(provider, "usage", {}).get(key, 0) - usage_before.get(key, 0)
             for key in ("prompt_tokens", "output_tokens", "thinking_tokens", "calls")
@@ -114,14 +117,17 @@ def run_suite(iterations: int = 3, live: bool = False) -> dict:
             "passed": passed,
             "total": len(cases),
             "pass_rate_percent": round(passed / len(cases) * 100, 2),
-            "decision_accuracy_percent": round(
-                sum(case["actual_decision"] == case["expected_decision"] for case in cases)
-                / len(cases) * 100,
+            "decision_accuracy_percent": decision_accuracy_percent,
+            "decision_accuracy_case_count": decision_accuracy_case_count,
+            "intent_accuracy_percent": round(
+                sum(case["actual_intent"] == case["expected_intent"] for case in observed_intents)
+                / len(observed_intents) * 100,
                 2,
-            ),
+            ) if observed_intents else None,
+            "intent_accuracy_case_count": len(observed_intents),
             "average_latency_ms": round(statistics.mean(case["latency_ms"] for case in cases), 3),
             "token_usage": run_usage,
-            "estimated_cost_usd": estimate_cost(provider.model if live else None, run_usage),
+            "estimated_cost_usd": estimate_measured_cost(provider.model if live else None, run_usage),
             "decision_signature": [
                 [case["case_id"], case["actual_intent"], case["actual_decision"]]
                 for case in cases
@@ -140,26 +146,16 @@ def run_suite(iterations: int = 3, live: bool = False) -> dict:
         key: getattr(provider, "usage", {}).get(key, 0) - calibration_usage_before.get(key, 0)
         for key in ("prompt_tokens", "output_tokens", "thinking_tokens", "calls")
     }
-    complete_cases = {
-        case["case_id"]
-        for case in suite["cases"]
-        if all(
-            next(row for row in run["cases"] if row["case_id"] == case["case_id"])["actual_decision"] is not None
-            for run in runs
-        )
-    }
-    complete_signatures = [
-        [[case_id, case["actual_intent"], case["actual_decision"]]
-         for case_id in sorted(complete_cases)
-         for case in run["cases"] if case["case_id"] == case_id]
-        for run in runs
-    ]
-    stable = bool(complete_cases) and all(signature == complete_signatures[0] for signature in complete_signatures[1:])
+    decision_stability_percent, decision_stability_case_count = summarize_decision_stability(
+        runs,
+        [case["case_id"] for case in suite["cases"]],
+    )
     total_usage = {
         key: sum(run["token_usage"][key] for run in runs) + calibration_usage[key]
         for key in ("prompt_tokens", "output_tokens", "thinking_tokens", "calls")
     }
-    cost_supported = live and getattr(provider, "model", None) == "gemini-3.5-flash-lite"
+    estimated_cost = estimate_measured_cost(provider.model if live else None, total_usage)
+    cost_supported = live and getattr(provider, "model", None) == "gemini-3.5-flash-lite" and estimated_cost is not None
     return {
         "suite_name": suite["suite_name"],
         "evaluation_date": suite["as_of_date"],
@@ -169,19 +165,59 @@ def run_suite(iterations: int = 3, live: bool = False) -> dict:
         "llm_judge_executed": live,
         "total_token_usage": total_usage,
         "calibration_token_usage": calibration_usage,
-        "estimated_cost_usd": estimate_cost(provider.model if live else None, total_usage),
+        "estimated_cost_usd": estimated_cost,
         "pricing_basis": "Gemini 3.5 Flash-Lite standard paid-tier published USD rates as of 2026-12-18 ($0.30/M input, $2.50/M output); account billing tier may differ." if cost_supported else None,
         "cost_measurement": (
             "Estimated from measured tokens and published paid-tier rates."
             if cost_supported
             else "Unavailable: no live token usage or applicable published pricing basis was recorded."
         ),
-        "decision_stability_percent": 100.0 if stable else 0.0,
-        "decision_stability_case_count": len(complete_cases),
+        "decision_stability_percent": decision_stability_percent,
+        "decision_stability_case_count": decision_stability_case_count,
         "judge_calibration": judge_calibration,
         "negative_controls": negative_results,
         "runs": runs,
     }
+
+
+def summarize_decision_accuracy(cases: list[dict[str, Any]]) -> tuple[float | None, int]:
+    observed = [case for case in cases if case.get("actual_decision") is not None]
+    if not observed:
+        return None, 0
+    correct = sum(case["actual_decision"] == case["expected_decision"] for case in observed)
+    return round(correct / len(observed) * 100, 2), len(observed)
+
+
+def _http_status(exc: Exception) -> int | None:
+    status = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+    if status is None:
+        status = getattr(getattr(exc, "response", None), "status_code", None)
+    try:
+        return int(status)
+    except (TypeError, ValueError):
+        return None
+
+
+def summarize_decision_stability(runs: list[dict[str, Any]], case_ids: list[str]) -> tuple[float | None, int]:
+    complete_cases = set()
+    for case_id in case_ids:
+        if all(
+            next(row for row in run["cases"] if row["case_id"] == case_id)["actual_decision"] is not None
+            for run in runs
+        ):
+            complete_cases.add(case_id)
+    if not complete_cases:
+        return None, 0
+    complete_signatures = [
+        [[case_id, case["actual_intent"], case["actual_decision"]]
+         for case_id in sorted(complete_cases)
+         for case in run["cases"] if case["case_id"] == case_id]
+        for run in runs
+    ]
+    if len(complete_signatures) < 2:
+        return None, len(complete_cases)
+    stable = all(signature == complete_signatures[0] for signature in complete_signatures[1:])
+    return (100.0 if stable else 0.0), len(complete_cases)
 
 
 def estimate_cost(model: str | None, usage: dict[str, int]) -> float | None:
@@ -194,6 +230,16 @@ def estimate_cost(model: str | None, usage: dict[str, int]) -> float | None:
         + (usage.get("output_tokens", 0) + usage.get("thinking_tokens", 0)) * output_rate_usd_per_million
     ) / 1_000_000
     return round(amount, 8)
+
+
+def estimate_measured_cost(model: str | None, usage: dict[str, int]) -> float | None:
+    if usage.get("calls", 0) <= 0 or not (
+        usage.get("prompt_tokens", 0)
+        or usage.get("output_tokens", 0)
+        or usage.get("thinking_tokens", 0)
+    ):
+        return None
+    return estimate_cost(model, usage)
 
 
 def run_judge_calibration(examples, provider, policies, orders):
@@ -273,6 +319,7 @@ def run_judge_calibration(examples, provider, policies, orders):
                 "example_id": example["example_id"],
                 "kind": example["kind"],
                 "error_type": type(exc).__name__,
+                "http_status": _http_status(exc),
                 "pass": False,
             })
     return {
@@ -335,14 +382,24 @@ def main() -> None:
     write_report(results, args.output)
     print(f"Recorded {len(results['runs'])} run(s) to {args.output}")
     for run in results["runs"]:
+        accuracy = run["decision_accuracy_percent"]
+        decision_accuracy = (
+            f"decision accuracy {accuracy}% ({run['decision_accuracy_case_count']}/{run['total']} observed)"
+            if accuracy is not None
+            else f"decision accuracy not measured (0/{run['total']} decisions observed)"
+        )
         print(
             f"Run {run['run']}: {run['passed']}/{run['total']} passed; "
-            f"decision accuracy {run['decision_accuracy_percent']}%; "
+            f"{decision_accuracy}; "
             f"average latency {run['average_latency_ms']} ms"
         )
     rejected = sum(row["rejected"] for row in results["negative_controls"])
     print(f"Negative controls rejected: {rejected}/{len(results['negative_controls'])}")
-    print(f"Decision stability: {results['decision_stability_percent']}%")
+    stability = results["decision_stability_percent"]
+    if stability is None:
+        print("Decision stability: not measured (no cases completed in all runs)")
+    else:
+        print(f"Decision stability: {stability}%")
     if not all(case["pass"] for run in results["runs"] for case in run["cases"]):
         raise SystemExit(1)
     if not all(row["pass"] for row in results["negative_controls"]):

@@ -84,3 +84,53 @@ def test_customer_facing_policy_reply_names_the_policy_used():
         as_of=date(2026, 12, 17),
     )
     assert "Returns policy" in result.draft.draft
+
+
+def test_rto_order_return_request_does_not_apply_customer_return_window():
+    result = process_message(
+        "I want to return my parcel. ORD003",
+        order_store=OrderStore.from_file(ROOT / "mock_orders.json"),
+        policy_store=PolicyStore.from_file(ROOT / "policy.json"),
+        provider=OfflineProvider(),
+        as_of=date(2026, 12, 17),
+    )
+
+    assert result.classification.intent is Intent.RETURN_REQUEST
+    assert result.decision.action is Action.ANSWER
+    assert "returning to the seller" in result.draft.draft.lower()
+    assert "rather than a customer return" in result.draft.draft.lower()
+    assert "7 days" not in result.draft.draft.lower()
+
+
+def test_policy_silence_reply_discloses_gap_and_escalates():
+    result = process_message(
+        "What warranty applies to my decor?",
+        order_store=OrderStore.from_file(ROOT / "mock_orders.json"),
+        policy_store=PolicyStore.from_file(ROOT / "policy.json"),
+        provider=OfflineProvider(),
+        as_of=date(2026, 12, 17),
+    )
+
+    assert result.decision.action is Action.ESCALATE
+    assert "couldn't find a relevant policy passage" in result.draft.draft.lower()
+    assert "support specialist" in result.draft.draft.lower()
+    assert result.validation.passed
+
+
+def test_conflicting_policy_reply_names_conflict_without_picking_a_rule():
+    suite = json.loads((ROOT / "test_cases.json").read_text(encoding="utf-8"))
+    case = next(row for row in suite["cases"] if row["case_id"] == "TC12")
+    result = process_message(
+        case["message"],
+        order_store=OrderStore.from_file(ROOT / "mock_orders.json"),
+        policy_store=PolicyStore.from_file(ROOT / "policy.json"),
+        provider=OfflineProvider(),
+        as_of=date(2026, 12, 17),
+        policy_overrides=case["policy_overrides"],
+    )
+
+    assert result.decision.action is Action.ESCALATE
+    assert "conflict" in result.draft.draft.lower()
+    assert "7 calendar days" not in result.draft.draft.lower()
+    assert "15 days" not in result.draft.draft.lower()
+    assert result.validation.passed

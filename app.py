@@ -261,7 +261,10 @@ if result:
                 "mock_data": result.order.mock_data,
             })
         elif result.classification.intent.value not in {"policy_inquiry", "complaint_escalation"}:
-            st.info("No verified order was found for this request.")
+            if result.classification.order_id:
+                st.info(f"Mock order {result.classification.order_id} was not found in the order records.")
+            else:
+                st.info("No order lookup ran because no order number was provided.")
 
     with right:
         st.markdown("#### Policy evidence")

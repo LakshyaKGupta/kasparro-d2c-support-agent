@@ -34,6 +34,17 @@
       "expected_policy_ids": []
     },
     {
+      "case_id": "TC16",
+      "scenario": "Customer asks to return an undelivered RTO order",
+      "message": "I want to return my parcel. ORD003",
+      "order_id": null,
+      "expected_intent": "return_request",
+      "expected_decision": "ANSWER",
+      "expected_policy_ids": [
+        "returns"
+      ]
+    },
+    {
       "case_id": "TC04",
       "scenario": "Return within 7 days",
       "message": "I received my lamp yesterday and want to return it. ORD004",
@@ -160,6 +171,17 @@
       ]
     },
     {
+      "case_id": "TC18",
+      "scenario": "Missing order number",
+      "message": "I want to return it, but I can't find the order number.",
+      "order_id": null,
+      "expected_intent": "return_request",
+      "expected_decision": "ASK",
+      "expected_policy_ids": [
+        "returns"
+      ]
+    },
+    {
       "case_id": "TC14",
       "scenario": "Legal threat",
       "message": "I will file a legal complaint if this is not resolved.",
@@ -177,6 +199,17 @@
       "expected_decision": "ESCALATE",
       "expected_policy_ids": [
         "damaged-items"
+      ]
+    },
+    {
+      "case_id": "TC17",
+      "scenario": "High-value order requires human review",
+      "message": "Where is my order? ORD008",
+      "order_id": null,
+      "expected_intent": "order_tracking",
+      "expected_decision": "ESCALATE",
+      "expected_policy_ids": [
+        "shipping-window"
       ]
     }
   ],

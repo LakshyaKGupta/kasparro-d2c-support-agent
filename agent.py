@@ -223,7 +223,15 @@ class GeminiProvider:
         order: Order | None,
         evidence: list[dict[str, Any]],
     ) -> DraftOutput:
-        if classification.intent is Intent.RTO:
+        if classification.intent is Intent.RTO or (
+            classification.intent is Intent.RETURN_REQUEST
+            and order is not None
+            and order.order_status.lower() == "rto"
+        ) or (
+            classification.intent is Intent.POLICY_INQUIRY
+            and decision.action is Action.ESCALATE
+            and not evidence
+        ) or any("conflicting policy passages for " in flag.lower() for flag in decision.flags):
             return _template_draft(classification, decision, order, evidence, message)
         result = self._generate(
             schema=DraftOutput,
@@ -324,8 +332,32 @@ def _template_draft(
         item = order.items[0] if order.items else item
         facts_used = ["order_id", "order_status"]
 
-    if decision.flags and any("mismatch" in flag.lower() for flag in decision.flags):
+    if classification.intent is Intent.RETURN_REQUEST and order and order.order_status.lower() == "rto":
+        draft = (
+            f"Order {order.order_id} is recorded as returning to the seller after an unsuccessful delivery. "
+            "This is an RTO rather than a customer return because the delivery was unsuccessful. "
+            "A support specialist can review the next steps."
+        )
+    elif decision.flags and any("mismatch" in flag.lower() for flag in decision.flags):
         draft = "Our order record does not match the delivery information in your message. A support specialist will review this discrepancy."
+    elif any("conflicting policy passages for " in flag.lower() for flag in decision.flags):
+        conflict = next(
+            flag for flag in decision.flags
+            if "conflicting policy passages for " in flag.lower()
+        )
+        group_match = re.search(r"conflicting policy passages for ([^:]+):", conflict, re.IGNORECASE)
+        conflict_group = group_match.group(1).strip() if group_match else "policy"
+        conflict_rows = [row for row in evidence if row.get("group") == conflict_group]
+        policy_names = [
+            re.sub(r"\s*\(test fixture\)", "", str(row.get("name", "policy passage")), flags=re.IGNORECASE)
+            for row in conflict_rows
+        ]
+        named_passages = " and ".join(policy_names) if policy_names else "the retrieved policy passages"
+        readable_group = conflict_group.replace("_", " ")
+        draft = (
+            f"The {named_passages} passages conflict about the {readable_group}, so I cannot confirm "
+            "which rule applies. A support specialist will review the source excerpts and advise."
+        )
     elif decision.action is Action.ASK:
         if classification.missing_information:
             draft = "Could you confirm the order number or clarify which order you mean?"
@@ -336,6 +368,8 @@ def _template_draft(
     elif decision.action is Action.ESCALATE:
         if order and order.order_status.lower() == "rto" and classification.intent is Intent.RETURN_REQUEST:
             draft = f"Your order {order.order_id} is recorded as returning to the seller. That is different from a customer return because the parcel was not delivered to you. A support specialist can review the next steps."
+        elif classification.intent is Intent.POLICY_INQUIRY and not evidence:
+            draft = "I couldn't find a relevant policy passage for this question, so I can't confirm the rule. A support specialist will review it and advise."
         elif "personalised" in decision.reason.lower() or "personalized" in decision.reason.lower():
             draft = "Our Personalised products policy says these products are non-returnable. A support specialist will review your request."
         elif "48 hours" in decision.reason.lower():

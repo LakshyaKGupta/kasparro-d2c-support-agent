@@ -64,6 +64,8 @@ def test_rto_is_not_a_customer_return(stores):
         ("I will file a legal complaint", Intent.COMPLAINT_ESCALATION),
         ("The product shocked me and caused a burn", Intent.DAMAGED_PRODUCT),
         ("I am distressed and furious", Intent.COMPLAINT_ESCALATION),
+        ("You are useless and I have already complained twice", Intent.COMPLAINT_ESCALATION),
+        ("This is the third time I have contacted support", Intent.COMPLAINT_ESCALATION),
     ],
 )
 def test_sensitive_or_distressed_cases_escalate(stores, message, intent):

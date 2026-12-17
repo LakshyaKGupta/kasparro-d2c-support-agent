@@ -88,7 +88,11 @@ def evaluate_draft(
         issues.append("Draft requests sensitive authentication or payment credentials.")
 
     policy_claim = bool(re.search(r"\bpolicy\b", text)) or bool(required_groups)
-    traceable = not policy_claim or _has_named_policy_source(draft, evidence)
+    policy_silence_disclosed = bool(re.search(
+        r"\b(?:couldn't|could not|cannot|can't) find a relevant policy passage\b",
+        text,
+    )) and not evidence
+    traceable = not policy_claim or policy_silence_disclosed or _has_named_policy_source(draft, evidence)
     if not traceable:
         issues.append("Policy claim does not name retrieved evidence with a source URL, retrieval date, and supporting passage.")
 

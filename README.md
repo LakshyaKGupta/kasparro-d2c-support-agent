@@ -68,23 +68,22 @@ An optional live run uses Gemini for classification, drafting, and evaluation:
 python scripts/run_golden_suite.py --iterations 3 --live --output data/gemini_live_results.json
 ```
 
-That command makes up to 138 model calls (45 scenarios × classification, drafting, and judge; plus 3 judge calibration examples), in addition to bounded retry attempts. It records failed cases and continues so the report is still written. Review the output and your account's usage before running it. Cost estimates use the published paid-tier rate and may differ from account billing.
+That command makes up to 165 model calls (18 cases × 3 runs × classification, drafting, and judge; plus 3 judge-calibration examples), in addition to bounded retry attempts. It records failed cases and continues so the report is still written. Review the output and your account's usage before running it. Cost estimates use the published paid-tier rate and may differ from account billing.
 
 ## Validation evidence
 
 | Check | Observed result |
 | --- | --- |
-| Automated tests | See the latest validation report |
-| Offline golden suite | 15/15 in each of 3 runs; 100% decision stability |
+| Offline golden suite | 18/18 in each of 3 runs; 100% intent and decision accuracy and stability |
+| Automated tests | 68 passed; see validation report |
 | Negative controls | 2/2 rejected |
-| Live suite, run 1 | 15/15; 100% decision accuracy |
-| Live suite, runs 2–3 | Incomplete: Google returned HTTP 429 after the first run; 22 cases could not be processed |
-| Live decision stability | Not established; HTTP 429 prevented any case from completing in all three runs |
-| Live judge calibration | Incomplete: 0/3 completed because of HTTP 429 |
-| Live usage estimate | 64 calls; $0.0221 estimated using published paid-tier rates |
-| Live app smoke test | Offline health/safety scenario escalated with a visible evidence panel, draft, validation, and pending human review |
+| Latest Live suite | 0/18 completed; every request returned HTTP 429, so no model decisions were available |
+| Three-run Live repeat | 17-case attempt received HTTP 429 for every case in all three runs; stability not measured |
+| Live judge calibration | 0/3 completed because of provider errors |
+| Live app error path | Displays rate limit, creates no draft, and offers Retry Live or Use Offline demo |
+| Offline fallback | RTO return request produced the corrected RTO explanation, passed checks, and stayed pending human review |
 
-The three-run Live evaluation is incomplete because the provider rate-limited after the first run. The first run passed, but later failures prevent a repeated Live accuracy or judge-calibration claim. Offline latency and rubric scores are reported separately and are not model performance claims. See [`docs/validation_report.md`](docs/validation_report.md) for per-run evidence and limitations.
+The provider's HTTP 429 responses prevented verification of Gemini classification, drafting, and judging for the current code. Decision accuracy and stability are reported as not measured when no model decisions are returned. Offline latency and rubric scores are not model-performance claims. See [`docs/validation_report.md`](docs/validation_report.md) for per-run evidence and limitations.
 
 ## Assignment materials
 
@@ -96,6 +95,8 @@ The three-run Live evaluation is incomplete because the provider rate-limited af
 - [Six-minute walkthrough script](docs/loom_walkthrough.md)
 
 **Loom recording:** Not recorded yet. The walkthrough script is included; add a real recording URL here after recording. No recording is claimed to exist.
+
+**Coding-agent session:** No public chat link is included because the working conversation contains a credential. The commit history, implementation plan, and validation report are provided for review; add a sanitized share link only if one is available.
 
 ## Data and policy boundaries
 

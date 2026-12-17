@@ -6,7 +6,7 @@ from time import perf_counter
 from typing import Any
 
 from agent import OfflineProvider, SupportProvider, resolve_order_id
-from decision_engine import decide
+from decision_engine import ORDER_REQUIRED_INTENTS, decide
 from evaluator import evaluate_draft, merge_llm_judge
 from models import Action, Classification, DecisionResult, DraftOutput, Order, ValidationReport
 from order_store import OrderStore, OrderStoreError
@@ -45,13 +45,20 @@ def process_message(
 
     classification = provider.classify(message, provided_order_id)
     resolved_id, order_id_conflict = resolve_order_id(message, provided_order_id)
-    classification.order_id = resolved_id or classification.order_id
+    classification.order_id = None if order_id_conflict else resolved_id
     try:
-        order = order_store.get_order(classification.order_id)
+        order = order_store.get_order(classification.order_id) if classification.order_id else None
     except Exception as exc:
         if isinstance(exc, OrderStoreError):
             raise
         raise OrderStoreError("Mock order lookup tool failed safely.") from exc
+    if order_id_conflict and not any("order number" in item.lower() for item in classification.missing_information):
+        classification.missing_information.append("Confirm which order number is correct.")
+    elif classification.intent in ORDER_REQUIRED_INTENTS:
+        if classification.order_id is None and not any("order number" in item.lower() for item in classification.missing_information):
+            classification.missing_information.append("Share the order number so the order can be verified.")
+        elif classification.order_id and order is None and not any("not found" in item.lower() for item in classification.missing_information):
+            classification.missing_information.append("Confirm the order number; no matching mock order was found.")
     if classification.confidence < 0.65 and not classification.missing_information:
         classification.missing_information.append("Clarify the type of help you need.")
 

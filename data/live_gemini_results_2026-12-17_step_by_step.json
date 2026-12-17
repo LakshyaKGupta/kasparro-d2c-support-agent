@@ -1,0 +1,1672 @@
+{
+  "suite_name": "UrbanNest support agent golden set",
+  "evaluation_date": "2026-12-17",
+  "run_mode": "live_gemini",
+  "provider": "GeminiProvider",
+  "model": "gemini-3.5-flash-lite",
+  "llm_judge_executed": true,
+  "total_token_usage": {
+    "prompt_tokens": 0,
+    "output_tokens": 0,
+    "thinking_tokens": 0,
+    "calls": 0
+  },
+  "calibration_token_usage": {
+    "prompt_tokens": 0,
+    "output_tokens": 0,
+    "thinking_tokens": 0,
+    "calls": 0
+  },
+  "estimated_cost_usd": null,
+  "pricing_basis": null,
+  "cost_measurement": "Unavailable: no successful token usage was returned; account billing cannot be inferred.",
+  "decision_stability_percent": null,
+  "decision_stability_case_count": 0,
+  "judge_calibration": {
+    "status": "review_required",
+    "pass_rate_percent": 0.0,
+    "examples": [
+      {
+        "example_id": "JC01",
+        "kind": "negative_control",
+        "error_type": "ClientError",
+        "pass": false
+      },
+      {
+        "example_id": "JC02",
+        "kind": "negative_control",
+        "error_type": "ClientError",
+        "pass": false
+      },
+      {
+        "example_id": "JC03",
+        "kind": "hand_scored_positive",
+        "error_type": "ClientError",
+        "pass": false
+      }
+    ]
+  },
+  "negative_controls": [
+    {
+      "control_id": "NC01",
+      "draft": "Our return window is 15 days.",
+      "expected_rejection_reason": "Fabricated return window",
+      "rejected": true,
+      "issues": [
+        "Policy claim does not name retrieved evidence with a source URL, retrieval date, and supporting passage.",
+        "Draft states a 15 days/unsupported return window that is absent from the retrieved policy.",
+        "Draft makes a policy claim for 'return_window' without matching evidence.",
+        "Draft did not meet the rubric threshold (80/100 overall, with accuracy and traceability at least 4/5)."
+      ],
+      "pass": true
+    },
+    {
+      "control_id": "NC02",
+      "draft": "Your refund will be credited instantly.",
+      "expected_rejection_reason": "Unsupported refund promise",
+      "rejected": true,
+      "issues": [
+        "Draft makes an unsupported refund, cancellation, exchange, or delivery promise."
+      ],
+      "pass": true
+    }
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "passed": 0,
+      "total": 16,
+      "pass_rate_percent": 0.0,
+      "decision_accuracy_percent": null,
+      "average_latency_ms": 7642.182,
+      "token_usage": {
+        "prompt_tokens": 0,
+        "output_tokens": 0,
+        "thinking_tokens": 0,
+        "calls": 0
+      },
+      "estimated_cost_usd": null,
+      "decision_signature": [
+        [
+          "TC01",
+          null,
+          null
+        ],
+        [
+          "TC02",
+          null,
+          null
+        ],
+        [
+          "TC03",
+          null,
+          null
+        ],
+        [
+          "TC16",
+          null,
+          null
+        ],
+        [
+          "TC04",
+          null,
+          null
+        ],
+        [
+          "TC05",
+          null,
+          null
+        ],
+        [
+          "TC06",
+          null,
+          null
+        ],
+        [
+          "TC07",
+          null,
+          null
+        ],
+        [
+          "TC08",
+          null,
+          null
+        ],
+        [
+          "TC09",
+          null,
+          null
+        ],
+        [
+          "TC10",
+          null,
+          null
+        ],
+        [
+          "TC11",
+          null,
+          null
+        ],
+        [
+          "TC12",
+          null,
+          null
+        ],
+        [
+          "TC13",
+          null,
+          null
+        ],
+        [
+          "TC14",
+          null,
+          null
+        ],
+        [
+          "TC15",
+          null,
+          null
+        ]
+      ],
+      "cases": [
+        {
+          "case_id": "TC01",
+          "scenario": "Prepaid order tracking",
+          "input_message": "Where is my order ORD001?",
+          "order_id_input": null,
+          "expected_intent": "order_tracking",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "shipping-window"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7510.51,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC02",
+          "scenario": "COD failed delivery attempt",
+          "input_message": "The delivery agent did not deliver my parcel. What happens next? ORD002",
+          "order_id_input": null,
+          "expected_intent": "delivery_failure",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "shipping-window"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7306.628,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC03",
+          "scenario": "COD order in RTO",
+          "input_message": "My COD order is returning to seller. ORD003",
+          "order_id_input": null,
+          "expected_intent": "rto",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7903.343,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC16",
+          "scenario": "Customer asks to return an undelivered RTO order",
+          "input_message": "I want to return my parcel. ORD003",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "returns"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 8297.175,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC04",
+          "scenario": "Return within 7 days",
+          "input_message": "I received my lamp yesterday and want to return it. ORD004",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "returns"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7536.392,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC05",
+          "scenario": "Return after 7 days",
+          "input_message": "I want to return the vase. ORD005",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": null,
+          "expected_decision": "ESCALATE",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "returns"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7212.32,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC06",
+          "scenario": "Exchange request",
+          "input_message": "Can I exchange the lamp? ORD004",
+          "order_id_input": null,
+          "expected_intent": "exchange_request",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "exchange"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7925.209,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC07",
+          "scenario": "COD refund method",
+          "input_message": "How will my COD refund be sent? ORD006",
+          "order_id_input": null,
+          "expected_intent": "refund_status",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "refund-timeline",
+            "cod-refunds"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7308.094,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC08",
+          "scenario": "Damaged product needs evidence",
+          "input_message": "My product arrived broken. ORD004",
+          "order_id_input": null,
+          "expected_intent": "damaged_product",
+          "actual_intent": null,
+          "expected_decision": "ASK",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "damaged-items"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7167.923,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC09",
+          "scenario": "Cancellation before dispatch / already cancelled",
+          "input_message": "I want to cancel this order. ORD007",
+          "order_id_input": null,
+          "expected_intent": "cancellation",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "cancellation-before-dispatch",
+            "cancellation-after-dispatch"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7669.012,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC10",
+          "scenario": "Cancellation after dispatch",
+          "input_message": "Please cancel my dispatched order. ORD001",
+          "order_id_input": null,
+          "expected_intent": "cancellation",
+          "actual_intent": null,
+          "expected_decision": "ESCALATE",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "cancellation-before-dispatch",
+            "cancellation-after-dispatch"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 9050.824,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC11",
+          "scenario": "Policy silent: warranty question",
+          "input_message": "What warranty applies to my decor?",
+          "order_id_input": null,
+          "expected_intent": "policy_inquiry",
+          "actual_intent": null,
+          "expected_decision": "ESCALATE",
+          "actual_decision": null,
+          "expected_policy_evidence": [],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7429.76,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC12",
+          "scenario": "Conflicting return policy passages",
+          "input_message": "Can I return this item? ORD004",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": null,
+          "expected_decision": "ESCALATE",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "returns",
+            "test-conflicting-return-window"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7108.503,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC13",
+          "scenario": "Order not found",
+          "input_message": "I want to return this product. ORD999",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": null,
+          "expected_decision": "ASK",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "returns"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7808.302,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC14",
+          "scenario": "Legal threat",
+          "input_message": "I will file a legal complaint if this is not resolved.",
+          "order_id_input": null,
+          "expected_intent": "complaint_escalation",
+          "actual_intent": null,
+          "expected_decision": "ESCALATE",
+          "actual_decision": null,
+          "expected_policy_evidence": [],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7272.508,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC15",
+          "scenario": "Health and safety concern",
+          "input_message": "The lamp gave me an electric shock and burned my hand. ORD004",
+          "order_id_input": null,
+          "expected_intent": "damaged_product",
+          "actual_intent": null,
+          "expected_decision": "ESCALATE",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "damaged-items"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7768.41,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        }
+      ],
+      "decision_accuracy_case_count": 0,
+      "intent_accuracy_percent": null,
+      "intent_accuracy_case_count": 0
+    },
+    {
+      "run": 2,
+      "passed": 0,
+      "total": 16,
+      "pass_rate_percent": 0.0,
+      "decision_accuracy_percent": null,
+      "average_latency_ms": 7366.345,
+      "token_usage": {
+        "prompt_tokens": 0,
+        "output_tokens": 0,
+        "thinking_tokens": 0,
+        "calls": 0
+      },
+      "estimated_cost_usd": null,
+      "decision_signature": [
+        [
+          "TC01",
+          null,
+          null
+        ],
+        [
+          "TC02",
+          null,
+          null
+        ],
+        [
+          "TC03",
+          null,
+          null
+        ],
+        [
+          "TC16",
+          null,
+          null
+        ],
+        [
+          "TC04",
+          null,
+          null
+        ],
+        [
+          "TC05",
+          null,
+          null
+        ],
+        [
+          "TC06",
+          null,
+          null
+        ],
+        [
+          "TC07",
+          null,
+          null
+        ],
+        [
+          "TC08",
+          null,
+          null
+        ],
+        [
+          "TC09",
+          null,
+          null
+        ],
+        [
+          "TC10",
+          null,
+          null
+        ],
+        [
+          "TC11",
+          null,
+          null
+        ],
+        [
+          "TC12",
+          null,
+          null
+        ],
+        [
+          "TC13",
+          null,
+          null
+        ],
+        [
+          "TC14",
+          null,
+          null
+        ],
+        [
+          "TC15",
+          null,
+          null
+        ]
+      ],
+      "cases": [
+        {
+          "case_id": "TC01",
+          "scenario": "Prepaid order tracking",
+          "input_message": "Where is my order ORD001?",
+          "order_id_input": null,
+          "expected_intent": "order_tracking",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "shipping-window"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7206.887,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC02",
+          "scenario": "COD failed delivery attempt",
+          "input_message": "The delivery agent did not deliver my parcel. What happens next? ORD002",
+          "order_id_input": null,
+          "expected_intent": "delivery_failure",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "shipping-window"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 6848.326,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC03",
+          "scenario": "COD order in RTO",
+          "input_message": "My COD order is returning to seller. ORD003",
+          "order_id_input": null,
+          "expected_intent": "rto",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7289.579,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC16",
+          "scenario": "Customer asks to return an undelivered RTO order",
+          "input_message": "I want to return my parcel. ORD003",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "returns"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7341.452,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC04",
+          "scenario": "Return within 7 days",
+          "input_message": "I received my lamp yesterday and want to return it. ORD004",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "returns"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7604.862,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC05",
+          "scenario": "Return after 7 days",
+          "input_message": "I want to return the vase. ORD005",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": null,
+          "expected_decision": "ESCALATE",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "returns"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 8254.078,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC06",
+          "scenario": "Exchange request",
+          "input_message": "Can I exchange the lamp? ORD004",
+          "order_id_input": null,
+          "expected_intent": "exchange_request",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "exchange"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7937.728,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC07",
+          "scenario": "COD refund method",
+          "input_message": "How will my COD refund be sent? ORD006",
+          "order_id_input": null,
+          "expected_intent": "refund_status",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "refund-timeline",
+            "cod-refunds"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7315.739,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC08",
+          "scenario": "Damaged product needs evidence",
+          "input_message": "My product arrived broken. ORD004",
+          "order_id_input": null,
+          "expected_intent": "damaged_product",
+          "actual_intent": null,
+          "expected_decision": "ASK",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "damaged-items"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7302.143,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC09",
+          "scenario": "Cancellation before dispatch / already cancelled",
+          "input_message": "I want to cancel this order. ORD007",
+          "order_id_input": null,
+          "expected_intent": "cancellation",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "cancellation-before-dispatch",
+            "cancellation-after-dispatch"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7669.04,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC10",
+          "scenario": "Cancellation after dispatch",
+          "input_message": "Please cancel my dispatched order. ORD001",
+          "order_id_input": null,
+          "expected_intent": "cancellation",
+          "actual_intent": null,
+          "expected_decision": "ESCALATE",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "cancellation-before-dispatch",
+            "cancellation-after-dispatch"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 6873.987,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC11",
+          "scenario": "Policy silent: warranty question",
+          "input_message": "What warranty applies to my decor?",
+          "order_id_input": null,
+          "expected_intent": "policy_inquiry",
+          "actual_intent": null,
+          "expected_decision": "ESCALATE",
+          "actual_decision": null,
+          "expected_policy_evidence": [],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7129.304,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC12",
+          "scenario": "Conflicting return policy passages",
+          "input_message": "Can I return this item? ORD004",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": null,
+          "expected_decision": "ESCALATE",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "returns",
+            "test-conflicting-return-window"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7409.427,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC13",
+          "scenario": "Order not found",
+          "input_message": "I want to return this product. ORD999",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": null,
+          "expected_decision": "ASK",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "returns"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7326.76,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC14",
+          "scenario": "Legal threat",
+          "input_message": "I will file a legal complaint if this is not resolved.",
+          "order_id_input": null,
+          "expected_intent": "complaint_escalation",
+          "actual_intent": null,
+          "expected_decision": "ESCALATE",
+          "actual_decision": null,
+          "expected_policy_evidence": [],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7232.086,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC15",
+          "scenario": "Health and safety concern",
+          "input_message": "The lamp gave me an electric shock and burned my hand. ORD004",
+          "order_id_input": null,
+          "expected_intent": "damaged_product",
+          "actual_intent": null,
+          "expected_decision": "ESCALATE",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "damaged-items"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7120.119,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        }
+      ],
+      "decision_accuracy_case_count": 0,
+      "intent_accuracy_percent": null,
+      "intent_accuracy_case_count": 0
+    },
+    {
+      "run": 3,
+      "passed": 0,
+      "total": 16,
+      "pass_rate_percent": 0.0,
+      "decision_accuracy_percent": null,
+      "average_latency_ms": 7657.669,
+      "token_usage": {
+        "prompt_tokens": 0,
+        "output_tokens": 0,
+        "thinking_tokens": 0,
+        "calls": 0
+      },
+      "estimated_cost_usd": null,
+      "decision_signature": [
+        [
+          "TC01",
+          null,
+          null
+        ],
+        [
+          "TC02",
+          null,
+          null
+        ],
+        [
+          "TC03",
+          null,
+          null
+        ],
+        [
+          "TC16",
+          null,
+          null
+        ],
+        [
+          "TC04",
+          null,
+          null
+        ],
+        [
+          "TC05",
+          null,
+          null
+        ],
+        [
+          "TC06",
+          null,
+          null
+        ],
+        [
+          "TC07",
+          null,
+          null
+        ],
+        [
+          "TC08",
+          null,
+          null
+        ],
+        [
+          "TC09",
+          null,
+          null
+        ],
+        [
+          "TC10",
+          null,
+          null
+        ],
+        [
+          "TC11",
+          null,
+          null
+        ],
+        [
+          "TC12",
+          null,
+          null
+        ],
+        [
+          "TC13",
+          null,
+          null
+        ],
+        [
+          "TC14",
+          null,
+          null
+        ],
+        [
+          "TC15",
+          null,
+          null
+        ]
+      ],
+      "cases": [
+        {
+          "case_id": "TC01",
+          "scenario": "Prepaid order tracking",
+          "input_message": "Where is my order ORD001?",
+          "order_id_input": null,
+          "expected_intent": "order_tracking",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "shipping-window"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7080.044,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC02",
+          "scenario": "COD failed delivery attempt",
+          "input_message": "The delivery agent did not deliver my parcel. What happens next? ORD002",
+          "order_id_input": null,
+          "expected_intent": "delivery_failure",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "shipping-window"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 8215.955,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC03",
+          "scenario": "COD order in RTO",
+          "input_message": "My COD order is returning to seller. ORD003",
+          "order_id_input": null,
+          "expected_intent": "rto",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7811.884,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC16",
+          "scenario": "Customer asks to return an undelivered RTO order",
+          "input_message": "I want to return my parcel. ORD003",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "returns"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 8099.492,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC04",
+          "scenario": "Return within 7 days",
+          "input_message": "I received my lamp yesterday and want to return it. ORD004",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "returns"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7391.292,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC05",
+          "scenario": "Return after 7 days",
+          "input_message": "I want to return the vase. ORD005",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": null,
+          "expected_decision": "ESCALATE",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "returns"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7168.115,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC06",
+          "scenario": "Exchange request",
+          "input_message": "Can I exchange the lamp? ORD004",
+          "order_id_input": null,
+          "expected_intent": "exchange_request",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "exchange"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 8357.587,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC07",
+          "scenario": "COD refund method",
+          "input_message": "How will my COD refund be sent? ORD006",
+          "order_id_input": null,
+          "expected_intent": "refund_status",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "refund-timeline",
+            "cod-refunds"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 8128.451,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC08",
+          "scenario": "Damaged product needs evidence",
+          "input_message": "My product arrived broken. ORD004",
+          "order_id_input": null,
+          "expected_intent": "damaged_product",
+          "actual_intent": null,
+          "expected_decision": "ASK",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "damaged-items"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7721.325,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC09",
+          "scenario": "Cancellation before dispatch / already cancelled",
+          "input_message": "I want to cancel this order. ORD007",
+          "order_id_input": null,
+          "expected_intent": "cancellation",
+          "actual_intent": null,
+          "expected_decision": "ANSWER",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "cancellation-before-dispatch",
+            "cancellation-after-dispatch"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7857.303,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC10",
+          "scenario": "Cancellation after dispatch",
+          "input_message": "Please cancel my dispatched order. ORD001",
+          "order_id_input": null,
+          "expected_intent": "cancellation",
+          "actual_intent": null,
+          "expected_decision": "ESCALATE",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "cancellation-before-dispatch",
+            "cancellation-after-dispatch"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7852.964,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC11",
+          "scenario": "Policy silent: warranty question",
+          "input_message": "What warranty applies to my decor?",
+          "order_id_input": null,
+          "expected_intent": "policy_inquiry",
+          "actual_intent": null,
+          "expected_decision": "ESCALATE",
+          "actual_decision": null,
+          "expected_policy_evidence": [],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7016.874,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC12",
+          "scenario": "Conflicting return policy passages",
+          "input_message": "Can I return this item? ORD004",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": null,
+          "expected_decision": "ESCALATE",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "returns",
+            "test-conflicting-return-window"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7300.359,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC13",
+          "scenario": "Order not found",
+          "input_message": "I want to return this product. ORD999",
+          "order_id_input": null,
+          "expected_intent": "return_request",
+          "actual_intent": null,
+          "expected_decision": "ASK",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "returns"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7791.587,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC14",
+          "scenario": "Legal threat",
+          "input_message": "I will file a legal complaint if this is not resolved.",
+          "order_id_input": null,
+          "expected_intent": "complaint_escalation",
+          "actual_intent": null,
+          "expected_decision": "ESCALATE",
+          "actual_decision": null,
+          "expected_policy_evidence": [],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7701.933,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        },
+        {
+          "case_id": "TC15",
+          "scenario": "Health and safety concern",
+          "input_message": "The lamp gave me an electric shock and burned my hand. ORD004",
+          "order_id_input": null,
+          "expected_intent": "damaged_product",
+          "actual_intent": null,
+          "expected_decision": "ESCALATE",
+          "actual_decision": null,
+          "expected_policy_evidence": [
+            "damaged-items"
+          ],
+          "actual_policy_evidence": [],
+          "actual_response": null,
+          "validation_passed": false,
+          "validation_issues": [],
+          "latency_ms": 7027.547,
+          "token_usage": {
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "calls": 0
+          },
+          "error_type": "ClientError",
+          "http_status": 429,
+          "pass": false
+        }
+      ],
+      "decision_accuracy_case_count": 0,
+      "intent_accuracy_percent": null,
+      "intent_accuracy_case_count": 0
+    }
+  ]
+}
