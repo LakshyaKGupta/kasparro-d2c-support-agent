@@ -1,8 +1,8 @@
 """Streamlit review console for the UrbanNest support-agent assignment."""
 
 import json
-from html import escape
 import os
+from html import escape
 from pathlib import Path
 
 import streamlit as st
@@ -204,7 +204,7 @@ if result:
 
     st.markdown("#### Draft reply")
     st.markdown(
-        f'<div class="draft-text">{escape(result.draft.draft)}</div>',
+        f'<div class="draft-text" role="region" aria-label="Customer-facing draft">{escape(result.draft.draft)}</div>',
         unsafe_allow_html=True,
     )
     st.caption("This is a draft for review. It has not been sent.")

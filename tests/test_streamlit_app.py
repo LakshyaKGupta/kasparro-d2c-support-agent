@@ -15,7 +15,11 @@ def test_streamlit_app_runs_offline_demo_without_exceptions():
     app.button[0].click().run()
 
     assert not app.exception
-    assert [item.label for item in app.text_area] == ["Customer message", "Customer-facing draft"]
+    draft_blocks = [
+        item.value for item in app.markdown if 'aria-label="Customer-facing draft"' in item.value
+    ]
+    assert len(draft_blocks) == 1
+    assert "ORD001" in draft_blocks[0]
     assert "Pending human review" in [item.value for item in app.success]
     assert [button.label for button in app.button] == ["Analyze and draft", "Mark reviewed — do not send"]
     app.button[1].click().run()
