@@ -6,11 +6,12 @@ The system checks a customer message against a small policy snapshot and read-on
 
 ## What this demonstrates
 
-- Gemini intent classification and evidence-bound drafting, with an explicitly labeled offline demo mode.
-- Python-owned policy decisions; Gemini cannot approve a return or choose the final action.
+- Groq-first Live intent classification and evidence-bound drafting, Gemini compatibility, and an explicitly labeled offline demo mode.
+- Python-owned policy decisions; neither model provider can approve a return or choose the final action.
 - Traceable policy evidence and order facts from local JSON sources.
 - A browsable **Brand & policy** page with the fictional brand context, every policy rule, source link, and retrieval date.
 - Deterministic checks for unsupported claims (including refund methods), sensitive-data requests, policy conflicts, and escalation rules.
+- Customer-facing RTO wording explains failed delivery plainly and asks whether the customer wants next steps checked, without implying a human was already notified.
 - Scenario changes clear prior decisions and drafts so results cannot be confused with new input.
 - A human-review boundary with no send, refund, cancellation, or order-write operation.
 
@@ -25,11 +26,11 @@ flowchart LR
     D --> E
     E --> F[Evidence-bound draft]
     F --> G[Deterministic validation]
-    G --> H[Optional Gemini rubric review]
+    G --> H[Live provider judge]
     H --> I[Pending human review]
 ```
 
-Python owns `ANSWER`, `ASK`, and `ESCALATE`, return eligibility, verified order facts, deterministic claim checks, and the final pass/fail gate. Gemini classifies and drafts, then may provide a structured wording and evidence judgment; the code recomputes the final score and blocks inconsistent or failing judge results. Live calls use one bounded retry; if Gemini remains unavailable, the app offers a retry or an explicit Offline demo rerun of the same message.
+Python owns `ANSWER`, `ASK`, and `ESCALATE`, return eligibility, verified order facts, deterministic claim checks, and the final pass/fail gate. Live mode prefers Groq when `GROQ_API_KEY` is configured and otherwise uses Gemini. The LLM classifies and drafts, then supplies a structured evidence judgment; code recomputes the final score and blocks inconsistent or failing judge results. On provider failure the app creates no draft and offers retry or an explicit Offline demo rerun of the same message.
 
 ## Run locally
 
@@ -42,16 +43,19 @@ python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit. The app pins a high-contrast light theme for consistent text and control visibility. Without a Gemini key, it opens in **Offline demo** mode and makes no model calls.
+Open the local URL printed by Streamlit. The app pins a high-contrast light theme for consistent text and control visibility. It defaults to **Live (Groq)** when a Groq key is configured, **Live (Gemini)** when only a Gemini key is configured, and **Offline demo** when no key is configured. You can switch modes in the sidebar.
 
-To enable Live Gemini, set a key in the current shell before starting Streamlit:
+To configure credentials locally, copy the example file and add your own key values:
 
 ```bash
-export GEMINI_API_KEY="your-key"
+cp .streamlit/secrets.toml.example .streamlit/secrets.toml
+# Edit .streamlit/secrets.toml on your machine
 streamlit run app.py
 ```
 
-`GOOGLE_API_KEY` is also accepted. The default model is `gemini-3.5-flash-lite`; set `GEMINI_MODEL` to use another supported model. Google’s [deprecation guide](https://ai.google.dev/gemini-api/docs/deprecations) lists `gemini-2.5-flash` as retired on 1 December 2026 and `gemini-3.5-flash-lite` as its replacement. The key is never shown in the interface and should not be committed. `.env` and Streamlit secrets files are ignored by Git.
+The example contains blank Groq and Gemini entries. The real `secrets.toml` is local-only and excluded by `.gitignore`.
+
+Groq defaults to `openai/gpt-oss-20b`; set `GROQ_MODEL` to choose another active Groq model. If both keys are present, choose either provider in the sidebar; Groq is selected by default. Gemini defaults to `gemini-3.5-flash-lite`. Keys are never shown in the interface and must not be committed. The local `secrets.toml` is ignored by Git; only the empty `.example` template is tracked.
 
 ## Run the checks
 
@@ -62,28 +66,25 @@ python scripts/run_golden_suite.py --iterations 3
 
 The offline golden suite records each case's intent, decision, evidence, draft, score, latency, and pass/fail status. Negative controls check that a fabricated 15-day return window and an instant-refund promise are rejected.
 
-An optional live run uses Gemini for classification, drafting, and evaluation:
+The golden-suite runner's optional `--live` mode currently uses Gemini; the Streamlit app supports both Groq and Gemini:
 
 ```bash
 python scripts/run_golden_suite.py --iterations 3 --live --output data/gemini_live_results.json
 ```
 
-That command makes up to 165 model calls (18 cases × 3 runs × classification, drafting, and judge; plus 3 judge-calibration examples), in addition to bounded retry attempts. It records failed cases and continues so the report is still written. Review the output and your account's usage before running it. Cost estimates use the published paid-tier rate and may differ from account billing.
+That command can make up to 165 Gemini calls (18 cases × 3 runs × classification, drafting, and judge; plus 3 judge-calibration examples), in addition to retry attempts. It records provider errors and continues so the report is still written. Review your account's usage before running it.
 
 ## Validation evidence
 
 | Check | Observed result |
 | --- | --- |
 | Offline golden suite | 18/18 in each of 3 runs; 100% intent and decision accuracy and stability |
-| Automated tests | 68 passed; see validation report |
+| Automated tests | 70 passed after adding Groq adapter checks; see validation report |
+| Groq Live smoke cases | TC01 PASS at 96/100 in 2.53 s; RTO-as-return TC16 PASS at 86/100 in 2.36 s |
 | Negative controls | 2/2 rejected |
-| Latest Live suite | 0/18 completed; every request returned HTTP 429, so no model decisions were available |
-| Three-run Live repeat | 17-case attempt received HTTP 429 for every case in all three runs; stability not measured |
-| Live judge calibration | 0/3 completed because of provider errors |
-| Live app error path | Displays rate limit, creates no draft, and offers Retry Live or Use Offline demo |
 | Offline fallback | RTO return request produced the corrected RTO explanation, passed checks, and stayed pending human review |
 
-The provider's HTTP 429 responses prevented verification of Gemini classification, drafting, and judging for the current code. Decision accuracy and stability are reported as not measured when no model decisions are returned. Offline latency and rubric scores are not model-performance claims. See [`docs/validation_report.md`](docs/validation_report.md) for per-run evidence and limitations.
+The Groq results are smoke cases rather than full-suite accuracy or repeatability evidence. The validation report records provider-specific evaluation details and offline measurement boundaries. Offline latency and rubric scores are not model-performance claims.
 
 ## Assignment materials
 
@@ -97,7 +98,7 @@ The provider's HTTP 429 responses prevented verification of Gemini classificatio
 
 **Loom recording:** Not recorded yet. The walkthrough script is included; add a real recording URL here after recording. No recording is claimed to exist.
 
-**Coding-agent session:** No public chat link is included because the working conversation contains a credential. The commit history, implementation plan, and validation report are provided for review; add a sanitized share link only if one is available.
+**Coding-agent session:** No shareable session link is included. The repository source and validation artifacts are the reviewable implementation record; add a sanitized session link separately if required.
 
 ## Data and policy boundaries
 
@@ -112,7 +113,7 @@ The provider's HTTP 429 responses prevented verification of Gemini classificatio
 ```text
 app.py                         Streamlit review interface
 .streamlit/config.toml         Consistent light theme and accessible contrast
-agent.py                       Offline and Gemini providers
+agent.py                       Offline, Groq, and Gemini providers
 decision_engine.py             Deterministic ANSWER / ASK / ESCALATE rules
 evaluator.py                    Claim checks and weighted rubric
 models.py                       Typed data contracts

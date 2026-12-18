@@ -97,8 +97,11 @@ def test_rto_order_return_request_does_not_apply_customer_return_window():
 
     assert result.classification.intent is Intent.RETURN_REQUEST
     assert result.decision.action is Action.ANSWER
+    assert "sorry the delivery attempt was unsuccessful" in result.draft.draft.lower()
     assert "returning to the seller" in result.draft.draft.lower()
-    assert "rather than a customer return" in result.draft.draft.lower()
+    assert "isn't a customer return" in result.draft.draft.lower()
+    assert "please reply here" in result.draft.draft.lower()
+    assert "support specialist can review" not in result.draft.draft.lower()
     assert "7 days" not in result.draft.draft.lower()
 
 

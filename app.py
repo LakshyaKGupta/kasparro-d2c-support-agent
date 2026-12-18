@@ -7,7 +7,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from agent import GeminiProvider, OfflineProvider, provider_failure_message
+from agent import GeminiProvider, GroqProvider, OfflineProvider, provider_failure_message
 from models import Action
 from order_store import OrderStore, OrderStoreError
 from policy_store import PolicyStore
@@ -17,12 +17,17 @@ ROOT = Path(__file__).resolve().parent
 st.set_page_config(page_title="UrbanNest Support Review", page_icon="▦", layout="wide")
 
 
-def read_api_key() -> str | None:
-    key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+def read_api_key(name: str) -> str | None:
+    key = os.getenv(name)
+    if name == "GEMINI_API_KEY":
+        key = key or os.getenv("GOOGLE_API_KEY")
     if key:
         return key
     try:
-        return st.secrets.get("GEMINI_API_KEY") or st.secrets.get("GOOGLE_API_KEY")
+        key = st.secrets.get(name)
+        if name == "GEMINI_API_KEY":
+            key = key or st.secrets.get("GOOGLE_API_KEY")
+        return key
     except (FileNotFoundError, AttributeError):
         return None
 
@@ -84,7 +89,9 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-api_key = read_api_key()
+groq_api_key = read_api_key("GROQ_API_KEY")
+gemini_api_key = read_api_key("GEMINI_API_KEY")
+api_key = groq_api_key or gemini_api_key
 case_file = load_cases()
 case_by_name = {case["scenario"]: case for case in case_file["cases"]}
 sample_options = ["Custom message", *case_by_name.keys()]
@@ -93,15 +100,21 @@ with st.sidebar:
     st.markdown("### Workspace")
     page = st.radio("Page", ["Support review", "Brand & policy"], label_visibility="collapsed")
     mode_options = ["Offline demo"]
-    if api_key:
-        mode_options.insert(0, "Live")
-    mode = st.radio("Processing mode", mode_options, index=0, key="processing_mode")
+    if gemini_api_key:
+        mode_options.insert(0, "Live (Gemini)")
+    if groq_api_key:
+        mode_options.insert(0, "Live (Groq)")
+    preferred_mode = "Live (Groq)" if groq_api_key else "Live (Gemini)" if gemini_api_key else "Offline demo"
+    mode = st.radio("Processing mode", mode_options, index=mode_options.index(preferred_mode), key="processing_mode")
     if mode == "Offline demo":
         st.info("Deterministic classifier and draft templates are active. No LLM call is made.")
         if not api_key:
-            st.caption("To enable Gemini, set GEMINI_API_KEY (or GOOGLE_API_KEY) and restart the app.")
+            st.caption("To enable Live mode, set GROQ_API_KEY or GEMINI_API_KEY and restart the app.")
     else:
-        st.caption(f"Model: {os.getenv('GEMINI_MODEL', 'gemini-3.5-flash-lite')}")
+        if mode == "Live (Groq)":
+            st.caption(f"Provider: Groq · Model: {os.getenv('GROQ_MODEL', 'openai/gpt-oss-20b')}")
+        else:
+            st.caption(f"Provider: Gemini · Model: {os.getenv('GEMINI_MODEL', 'gemini-3.5-flash-lite')}")
     st.divider()
     st.markdown("### Assignment assumptions")
     st.caption("High-value review threshold: ₹10,000")
@@ -173,7 +186,9 @@ if should_process:
         st.error("Enter a customer message to continue.")
     else:
         try:
-            provider = GeminiProvider(api_key=api_key) if mode == "Live" and api_key else OfflineProvider()
+            provider = GroqProvider(api_key=groq_api_key) if mode == "Live (Groq)" else (
+                GeminiProvider(api_key=gemini_api_key) if mode == "Live (Gemini)" else OfflineProvider()
+            )
             orders = OrderStore.from_file(ROOT / "mock_orders.json")
             policies = PolicyStore.from_file(ROOT / "policy.json")
             st.session_state["workflow_result"] = process_message(
@@ -207,7 +222,7 @@ if st.session_state.get("workflow_error"):
             st.rerun()
     else:
         retry_col, offline_col = st.columns(2)
-        if mode == "Live" and api_key:
+        if mode.startswith("Live (") and api_key:
             if retry_col.button("Retry Live request", use_container_width=True):
                 st.session_state["retry_live_request"] = True
                 st.rerun()
@@ -291,7 +306,7 @@ if result:
     metric_cols[1].metric("Weighted score", f"{result.validation.overall_score}/100")
     metric_cols[2].metric("Draft latency", f"{result.latency_ms:.0f} ms")
     if result.usage:
-        metric_cols[3].metric("Gemini calls", str(result.usage.get("calls", 0)))
+        metric_cols[3].metric(f"{result.provider_name.title()} calls", str(result.usage.get("calls", 0)))
         st.caption(
             f"Token usage: {result.usage.get('prompt_tokens', 0)} input · "
             f"{result.usage.get('output_tokens', 0)} output · "
@@ -299,7 +314,7 @@ if result:
         )
     else:
         metric_cols[3].metric("Processing mode", "Offline demo")
-        st.caption("Offline metrics do not include Gemini tokens, latency, or API cost.")
+        st.caption("Offline metrics do not include provider tokens or API cost.")
 
     if result.validation.issues:
         st.error("Validation issues prevent review approval.")

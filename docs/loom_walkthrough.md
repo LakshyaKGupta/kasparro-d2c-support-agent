@@ -1,15 +1,15 @@
 # Loom Walkthrough Script (6 minutes)
 
-Record the running app and source code. The project does not create a Loom recording or publish it.
+The author records and shares the Loom. Do not show the local secrets file, terminal environment, or any API key while recording.
 
 | Time | Demo |
 | --- | --- |
-| 0:00–0:40 | State the problem and the accuracy-first objective. Point out that UrbanNest and all order data are fictional. |
-| 0:40–1:30 | Show the architecture: Gemini classifier/drafter, JSON policy and orders, deterministic decision engine, evaluator, human-review boundary. |
-| 1:30–2:40 | Run “Return within 7 days.” Show ORD004, the delivery date calculation, exact return evidence, draft, and score. |
-| 2:40–3:40 | Run “COD order in RTO.” Show ORD003 and explain why an RTO is not a customer return. |
-| 3:40–4:40 | Run one negative control in the validation report. Show the 15-day return claim or instant-refund promise being rejected. |
-| 4:40–5:40 | Show the 14-case golden suite, three repeat runs, weighted rubric, and honest offline/API measurement status. |
-| 5:40–6:20 | Explain the classifier failure and phrase-matching fix documented in the report. Mark a draft reviewed locally and show it remains unsent. |
+| 0:00–0:35 | Introduce the assignment: one customer message becomes an answer, ask, or escalation with a draft. State that UrbanNest and all orders are fictional and nothing is sent. |
+| 0:35–1:05 | Show the Brand & policy page and explain that retrieval searches the local policy snapshot, with source and retrieval date. |
+| 1:05–2:05 | In Live (Groq), run “Where is my order ORD001?” Show the tracking classification, order facts, shipping evidence, customer draft, validator PASS, and pending human review. |
+| 2:05–3:05 | Run TC16: “I want to return my parcel. ORD003”. Explain that RTO is a failed delivery returning to the seller, not a customer return after receiving an item. Show the revised customer-facing draft and its validation score. |
+| 3:05–4:05 | Show the intent, draft, and judge prompts in `agent.py` without opening secrets. Explain that Python owns the action and final gate; the selected LLM only classifies, words the draft, and judges against supplied evidence. |
+| 4:05–5:05 | Show the negative controls in the validation report: an invented 15-day return window and an instant-refund promise were both rejected. Briefly show the three-run Offline results (18/18 per run) and state that these are deterministic results, not Live model results. |
+| 5:05–6:00 | Disclose that Gemini returned HTTP 429; show the recorded error/recovery evidence if it cannot be reproduced. State Groq passed two smoke cases but has not had a full repeated suite. Mark a draft reviewed locally and confirm it remains unsent. |
 
-Before recording, add a Gemini API key if demonstrating live model calls. Otherwise label the shown path “offline deterministic demo.” Add the resulting Loom link to the README before submission.
+Use the sample scenarios from the app rather than typing real customer data. The local test confirms the app works without a key in Offline mode. Do not claim Gemini passed or that Groq has 100% accuracy; neither statement is supported by the recorded runs.

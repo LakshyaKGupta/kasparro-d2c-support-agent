@@ -5,8 +5,13 @@ from streamlit.testing.v1 import AppTest
 APP = Path(__file__).resolve().parents[1] / "app.py"
 
 
+def select_offline(app):
+    app.radio[1].set_value("Offline demo").run()
+
+
 def test_streamlit_app_runs_offline_demo_without_exceptions():
     app = AppTest.from_file(str(APP), default_timeout=20).run()
+    select_offline(app)
     assert not app.exception
     assert [item.label for item in app.text_area] == ["Customer message"]
     assert app.button[0].label == "Analyze and draft"
@@ -64,6 +69,7 @@ def test_changing_sample_replaces_customer_message_and_order_number():
 
 def test_changing_sample_replaces_message_and_clears_previous_result():
     app = AppTest.from_file(str(APP), default_timeout=20).run()
+    select_offline(app)
     app.text_area[0].set_value("Where is my order ORD001?")
     app.button[0].click().run()
     assert any('aria-label="Customer-facing draft"' in item.value for item in app.markdown)
@@ -104,6 +110,7 @@ def test_missing_information_and_judge_feedback_are_visible():
 
 def test_missing_order_number_says_lookup_was_not_performed():
     app = AppTest.from_file(str(APP), default_timeout=20).run()
+    select_offline(app)
     app.text_area[0].set_value("I want to return it, but I can't find the order number.")
     app.button[0].click().run()
 
@@ -114,6 +121,7 @@ def test_missing_order_number_says_lookup_was_not_performed():
 
 def test_unknown_order_number_says_it_was_not_found():
     app = AppTest.from_file(str(APP), default_timeout=20).run()
+    select_offline(app)
     app.text_area[0].set_value("Where is my order ORD999?")
     app.button[0].click().run()
 

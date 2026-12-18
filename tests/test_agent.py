@@ -1,4 +1,6 @@
-from agent import GeminiProvider, classify_offline, provider_failure_message
+import json
+
+from agent import GeminiProvider, GroqProvider, ProviderAPIError, classify_offline, provider_failure_message
 from models import Action, Classification, DecisionResult, Intent
 from order_store import OrderStore
 
@@ -23,10 +25,73 @@ def test_provider_failure_messages_distinguish_rate_limit_and_invalid_key():
     rate_limit = RuntimeError()
     rate_limit.code = 429
     invalid_key = RuntimeError()
-    invalid_key.code = 403
+    invalid_key.code = 401
+    forbidden = RuntimeError()
+    forbidden.code = 403
 
     assert "rate limit" in provider_failure_message(rate_limit).lower()
     assert "credentials" in provider_failure_message(invalid_key).lower()
+    assert "denied the request" in provider_failure_message(forbidden).lower()
+
+
+def test_groq_provider_parses_structured_classification_and_usage(monkeypatch):
+    from io import BytesIO
+
+    response_payload = {
+        "choices": [{"message": {"content": json.dumps({
+            "intent": "order_tracking", "order_id": "ORD001", "missing_information": [], "confidence": 0.98
+        })}}],
+        "usage": {"prompt_tokens": 31, "completion_tokens": 12},
+    }
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            return json.dumps(response_payload).encode()
+
+    request_headers = {}
+
+    def fake_urlopen(request, timeout, context):
+        request_headers["user_agent"] = request.get_header("User-agent")
+        request_headers["timeout"] = timeout
+        return Response()
+
+    monkeypatch.setattr("agent.urlopen", fake_urlopen)
+    provider = GroqProvider(api_key="test-key")
+    result = provider.classify("Where is my order ORD001?", None)
+
+    assert result.intent is Intent.ORDER_TRACKING
+    assert result.order_id == "ORD001"
+    assert provider.usage["calls"] == 1
+    assert provider.usage["prompt_tokens"] == 31
+    assert provider.usage["output_tokens"] == 12
+    assert request_headers["user_agent"] == "groq-python/0.30.0"
+    assert request_headers["timeout"] == provider.timeout_seconds
+
+
+def test_groq_provider_errors_keep_http_status_without_response_body(monkeypatch):
+    from urllib.error import HTTPError
+    from io import BytesIO
+
+    def fail(*args, **kwargs):
+        raise HTTPError("https://api.groq.com", 429, "rate limited", {}, BytesIO(b"secret response"))
+
+    monkeypatch.setattr("agent.urlopen", fail)
+    provider = GroqProvider(api_key="test-key")
+    try:
+        provider.classify("Where is my order ORD001?", None)
+    except ProviderAPIError as error:
+        assert error.provider == "Groq"
+        assert error.code == 429
+        assert "secret response" not in str(error)
+        assert "Groq rate limit" in provider_failure_message(error)
+    else:
+        raise AssertionError("Expected Groq HTTP 429 to be surfaced")
 
 
 def test_live_provider_paces_model_calls():
@@ -61,7 +126,10 @@ def test_live_rto_draft_uses_grounded_template_without_calling_model():
 
     draft = provider.draft("My order is returning to seller. ORD003", classification, decision, order, [])
 
-    assert "recorded as returning to the seller" in draft.draft
+    assert "sorry the delivery attempt was unsuccessful" in draft.draft.lower()
+    assert "returning to the seller" in draft.draft.lower()
+    assert "please reply here" in draft.draft.lower()
+    assert "support specialist can review" not in draft.draft.lower()
     assert "refund" not in draft.draft.lower()
 
 
@@ -81,7 +149,7 @@ def test_live_customer_return_request_on_rto_uses_grounded_template_without_mode
         [{"policy_id": "returns", "name": "Return window", "text": "Customer returns within 7 days."}],
     )
 
-    assert "rather than a customer return" in draft.draft.lower()
+    assert "isn't a customer return" in draft.draft.lower()
     assert "7 days" not in draft.draft.lower()
 
 
