@@ -90,6 +90,7 @@ The provider's HTTP 429 responses prevented verification of Gemini classificatio
 - Open **Brand & policy** in the app sidebar to browse the policy fixture and brand context. The linked source is the repository's `policy.json`; UrbanNest is fictional and the rules are assignment data, not a real retailer's terms.
 
 - [Product intent document](docs/product_intent_document.md)
+- [Product intent document, Word format](docs/product_intent_document.docx)
 - [Fictional policy snapshot](data/policy_snapshot.md)
 - [Validation report](docs/validation_report.md)
 - [Six-minute walkthrough script](docs/loom_walkthrough.md)
