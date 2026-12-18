@@ -79,8 +79,8 @@ That command can make up to 165 Gemini calls (18 cases × 3 runs × classificati
 | Check | Observed result |
 | --- | --- |
 | Offline golden suite | 18/18 in each of 3 runs; 100% intent and decision accuracy and stability |
-| Automated tests | 70 passed after adding Groq adapter checks; see validation report |
-| Groq Live smoke cases | TC01 PASS at 96/100 in 2.53 s; RTO-as-return TC16 PASS at 86/100 in 2.36 s |
+| Automated tests | 76 passed after Groq logic regressions; see validation report |
+| Groq Live smoke cases | TC01 96/100; TC02 86/100; TC04–TC06 96/100 after fixes; RTO-as-return TC16 86/100 |
 | Negative controls | 2/2 rejected |
 | Offline fallback | RTO return request produced the corrected RTO explanation, passed checks, and stayed pending human review |
 

@@ -26,6 +26,11 @@ OVERPROMISE_PATTERNS = (
     r"\b(?:guarantee|guaranteed|definitely|for sure)\b.{0,40}\b(?:refund|cancel|exchange|delivery)\b",
     r"\b(?:will|shall) be refunded\b(?!.{0,30}\b(?:may|subject to|after inspection)\b)",
     r"\b(?:will|shall|is expected to)\s+(?:arrive|be delivered|reach you)\b",
+    r"\b(?:a\s+)?(?:new|another|second)\s+(?:delivery\s+)?attempt\b.{0,40}\b(?:will\s+be|will|has\s+been|is|was)\s+(?:scheduled|arranged|confirmed|booked)\b",
+    r"\b(?:delivery|courier|carrier)\b.{0,40}\b(?:will be reattempted|will attempt again|is scheduled for another attempt)\b",
+    r"\b(?:initiate|submit|start|process)\b.{0,35}\breturn\b.{0,40}\b(?:portal|website|app)\b",
+    r"\brefund\b.{0,70}\b(?:original payment method|original method)\b",
+    r"\b(?:i|we)\s+(?:will|have|am going to)\s+(?:forward|route|escalate|assign|notify)\b",
 )
 ORDER_STATUS_TERMS = {
     "in transit", "ndr", "rto", "refunded", "cancelled", "shipped", "delivered",

@@ -116,7 +116,8 @@ def test_policy_silence_reply_discloses_gap_and_escalates():
 
     assert result.decision.action is Action.ESCALATE
     assert "couldn't find a relevant policy passage" in result.draft.draft.lower()
-    assert "support specialist" in result.draft.draft.lower()
+    assert "please contact support" in result.draft.draft.lower()
+    assert "will review" not in result.draft.draft.lower()
     assert result.validation.passed
 
 

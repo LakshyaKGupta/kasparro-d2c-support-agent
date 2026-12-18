@@ -53,6 +53,57 @@ def test_rejects_instant_refund_promise():
     assert report.overpromises
 
 
+def test_rejects_unsupported_redelivery_schedule_promise():
+    from order_store import OrderStore
+    from policy_store import PolicyStore
+
+    order = OrderStore.from_file("mock_orders.json").get_order("ORD002")
+    classification = Classification(intent=Intent.DELIVERY_FAILURE, order_id="ORD002", confidence=0.99)
+    decision = DecisionResult(action=Action.ANSWER, reason="Mock order records a failed delivery attempt.")
+    message = "The delivery agent did not deliver my parcel. What happens next? ORD002"
+    evidence = PolicyStore.from_file("policy.json").retrieve(classification.intent, message)
+    report = evaluate_draft(
+        "A new delivery attempt will be scheduled for your order ORD002.",
+        classification,
+        decision,
+        order,
+        evidence,
+        message=message,
+        known_orders=OrderStore.from_file("mock_orders.json").all_orders(),
+    )
+
+    assert not report.passed
+    assert report.overpromises
+    assert any("delivery" in issue.lower() and "promise" in issue.lower() for issue in report.issues)
+
+
+def test_rejects_return_portal_and_original_payment_refund_claims():
+    from datetime import date
+    from order_store import OrderStore
+    from policy_store import PolicyStore
+
+    orders = OrderStore.from_file("mock_orders.json")
+    policies = PolicyStore.from_file("policy.json")
+    order = orders.get_order("ORD004")
+    classification = Classification(intent=Intent.RETURN_REQUEST, order_id="ORD004", confidence=0.99)
+    decision = DecisionResult(action=Action.ANSWER, reason="Order is within the return window.")
+    message = "I received my lamp yesterday and want to return it. ORD004"
+    evidence = policies.retrieve(classification.intent, message)
+    report = evaluate_draft(
+        "Please initiate the return through our portal and the refund will be issued to the original payment method.",
+        classification,
+        decision,
+        order,
+        evidence,
+        message=message,
+        as_of=date(2026, 12, 17),
+        known_orders=orders.all_orders(),
+    )
+
+    assert not report.passed
+    assert report.overpromises
+
+
 def test_rejects_order_facts_not_in_fixture():
     classification, decision, order, policy = context()
     report = evaluate_draft(

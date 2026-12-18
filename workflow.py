@@ -85,11 +85,12 @@ def process_message(
     )
 
     if use_gemini_judge:
+        provider_label = str(getattr(provider, "name", "selected provider")).replace("_", " ").title()
         if not hasattr(provider, "evaluate"):
             validation = validation.model_copy(update={
                 "passed": False,
-                "issues": [*validation.issues, "Gemini evaluator is unavailable in offline mode."],
-                "evaluator": "deterministic + Gemini (unavailable)",
+                "issues": [*validation.issues, f"{provider_label} evaluator is unavailable in this mode."],
+                "evaluator": f"deterministic + {provider_label} (unavailable)",
             })
         else:
             try:
@@ -104,8 +105,8 @@ def process_message(
             except Exception as exc:
                 validation = validation.model_copy(update={
                     "passed": False,
-                    "issues": [*validation.issues, f"Gemini evaluator unavailable: {type(exc).__name__}."],
-                    "evaluator": "deterministic + Gemini (failed)",
+                    "issues": [*validation.issues, f"{provider_label} evaluator unavailable: {type(exc).__name__}."],
+                    "evaluator": f"deterministic + {provider_label} (failed)",
                 })
 
     review_status = "Pending human review"

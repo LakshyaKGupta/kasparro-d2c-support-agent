@@ -153,6 +153,73 @@ def test_live_customer_return_request_on_rto_uses_grounded_template_without_mode
     assert "7 days" not in draft.draft.lower()
 
 
+def test_groq_delivery_failure_uses_status_only_template_without_model_call():
+    from datetime import date
+    from decision_engine import decide
+    from policy_store import PolicyStore
+
+    provider = GroqProvider.__new__(GroqProvider)
+    provider._generate = lambda **kwargs: (_ for _ in ()).throw(AssertionError("delivery status must use a safe template"))
+    order = OrderStore.from_file("mock_orders.json").get_order("ORD002")
+    classification = Classification(intent=Intent.DELIVERY_FAILURE, order_id="ORD002", confidence=0.99)
+    message = "The delivery agent did not deliver my parcel. What happens next? ORD002"
+    evidence = PolicyStore.from_file("policy.json").retrieve(classification.intent, message)
+    decision = decide(classification, order, evidence, message, date(2026, 12, 17))
+
+    draft = provider.draft(message, classification, decision, order, evidence)
+
+    assert "NDR" in draft.draft
+    assert "Delivery Attempt Failed" in draft.draft
+    assert "will be scheduled" not in draft.draft.lower()
+    assert "will be reattempted" not in draft.draft.lower()
+
+
+def test_groq_return_and_exchange_drafts_do_not_invent_portal_or_inventory():
+    from agent import OfflineProvider
+    from workflow import process_message
+
+    provider = GroqProvider.__new__(GroqProvider)
+    scenarios = [
+        ("I received my lamp yesterday and want to return it. ORD004", "portal", "original payment method"),
+        ("Can I exchange the lamp? ORD004", "item is available", "replacement is in stock"),
+    ]
+    for message, forbidden_one, forbidden_two in scenarios:
+        baseline = process_message(message, provider=OfflineProvider())
+        draft = provider.draft(
+            message,
+            baseline.classification,
+            baseline.decision,
+            baseline.order,
+            baseline.evidence,
+        )
+        assert forbidden_one not in draft.draft.lower()
+        assert forbidden_two not in draft.draft.lower()
+        assert "policy" in draft.draft.lower()
+
+
+def test_groq_eligible_return_answer_does_not_request_unneeded_reason_or_claim_handoff():
+    from agent import OfflineProvider
+    from workflow import process_message
+
+    provider = GroqProvider.__new__(GroqProvider)
+    message = "I received my lamp yesterday and want to return it. ORD004"
+    baseline = process_message(message, provider=OfflineProvider())
+    draft = provider.draft(
+        message,
+        baseline.classification,
+        baseline.decision,
+        baseline.order,
+        baseline.evidence,
+    ).draft.lower()
+
+    assert baseline.decision.action is Action.ANSWER
+    assert "within that window" in draft
+    assert "does not specify how to submit" in draft
+    assert "share the reason" not in draft
+    assert "will review" not in draft
+    assert "will forward" not in draft
+
+
 def test_live_policy_silence_uses_explicit_deterministic_fallback():
     provider = GeminiProvider.__new__(GeminiProvider)
     provider._generate = lambda **kwargs: (_ for _ in ()).throw(AssertionError("policy silence should be explicit"))
@@ -166,7 +233,8 @@ def test_live_policy_silence_uses_explicit_deterministic_fallback():
     draft = provider.draft("What warranty applies?", classification, decision, None, [])
 
     assert "couldn't find a relevant policy passage" in draft.draft.lower()
-    assert "support specialist" in draft.draft.lower()
+    assert "please contact support" in draft.draft.lower()
+    assert "will review" not in draft.draft.lower()
 
 
 def test_live_conflicting_policy_uses_explicit_deterministic_fallback():

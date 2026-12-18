@@ -96,3 +96,23 @@ def test_conflicting_order_numbers_do_not_lookup_or_expose_either_order():
     assert result.order is None
     assert result.decision.action.value == "ASK"
     assert any("which order number" in item.lower() for item in result.classification.missing_information)
+
+
+def test_live_judge_failure_message_uses_selected_provider_name():
+    class GroqJudgeUnavailable(OfflineProvider):
+        name = "groq"
+
+        def evaluate(self, payload):
+            raise RuntimeError("temporary provider error")
+
+    result = process_message(
+        "Where is my order ORD001?",
+        order_store=OrderStore.from_file("mock_orders.json"),
+        policy_store=PolicyStore.from_file("policy.json"),
+        provider=GroqJudgeUnavailable(),
+        as_of=date(2026, 12, 17),
+        use_gemini_judge=True,
+    )
+
+    assert any("Groq evaluator unavailable" in issue for issue in result.validation.issues)
+    assert not any("Gemini evaluator unavailable" in issue for issue in result.validation.issues)

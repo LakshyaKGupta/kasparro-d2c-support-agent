@@ -11,6 +11,9 @@
 - Automated tests: 70 passed, including mocked Groq structured-response parsing and HTTP error handling.
 - End-to-end Groq smoke case: `Where is my order ORD001?` produced `order_tracking / ANSWER`, a draft, and evaluator PASS at 96/100. Three model calls (classification, draft, judge) completed in 2.53 seconds; status remained `Pending human review`.
 - RTO customer-return case after copy correction: `I want to return my parcel. ORD003` produced `return_request / ANSWER`, used the empathetic customer-facing RTO template, and passed Live validation at 86/100 in 2.36 seconds across classification and judge calls. The reply asks the customer to reply if they want the next steps checked; it does not imply that a support agent was notified.
+- A targeted live audit of TC02, TC04, TC05, and TC06 exposed unsafe model-written copy: a promised redelivery schedule, an invented returns portal and original-payment refund method, implied human routing, and an unverified stock claim. TC04's first draft passed the judge despite unsupported workflow details, so the judge alone was not a sufficient guard. The fix makes Groq and Gemini use deterministic drafts for policy-sensitive intents, all ASK/ESCALATE decisions, and conflicts; strengthens the code-level overpromise checks; and asks only for details required by the decision.
+- After the fix, the actual Groq classifier and judge completed TC04, TC05, and TC06: all three had the expected intent/action, passed deterministic plus LLM validation at 96/100, and took 1.96–2.21 seconds each. Their replies no longer promise a return portal/refund route, human notification, or inventory. A separate TC02 live check passed at 86/100 with a status-only NDR reply and no redelivery promise. One additional deterministic review found TC04's ANSWER draft unnecessarily asked for a return reason; that copy was removed and a regression test added. The complete live 18-case suite was not run after the fix.
+- The initial live audit hit HTTP 429 after ten successful model calls, so provider quota limited full-suite coverage. This is recorded as a provider availability limit, not a decision-logic pass or failure.
 - A direct Gemini smoke attempt still returned HTTP 429 before producing a draft. Gemini Live is therefore not verified; Groq Live is the working provider path tested here. No key or provider response body is recorded in this report.
 
 - **Run date:** 17 December 2026
@@ -35,7 +38,7 @@ The current golden set has 18 scenarios. All cases were run three times with the
 
 - **Decision stability:** 100% across all 18 cases.
 - **Negative controls:** 2/2 rejected (fabricated 15-day return window and instant-refund promise).
-- **Automated tests:** 70 passed after adding Groq adapter and RTO customer-copy regression checks.
+- **Automated tests:** 76 passed after the Groq logic fixes and evaluator regressions.
 - **Offline latency and rubric scores:** latest run is local deterministic checks only; not model performance or human evaluation.
 
 The weighted rubric is policy/order accuracy 30%, decision correctness 25%, helpfulness 20%, source traceability 15%, and tone/concision 10%. A draft passes at >=80/100, accuracy and traceability each >=4/5, and no critical claim or decision failure. Code checks the fixed action and named policy evidence. Judge decision and source-traceability ratings remain visible diagnostics and cannot override those code checks.
@@ -85,12 +88,14 @@ Failures found and fixes made:
 
 - A customer asking to return an RTO parcel could receive the ordinary 7-day customer-return policy. A red regression test reproduced it. The current workflow now uses a deterministic RTO-specific reply in both providers, names the shipment as returning to the seller, and does not apply customer-return eligibility.
 - Policy-silent and conflicting-policy cases previously received a generic escalation draft. They now explicitly disclose that no relevant passage was found or that the named passages conflict, without choosing a rule. Live drafting bypasses the model for these safety-critical cases.
+- Groq could write fluent but unsupported return, refund, exchange, delivery, and handoff instructions; one unsupported return draft passed the LLM judge. Both providers now use deterministic customer copy for policy-sensitive intents and every ASK/ESCALATE decision, while evaluator code rejects known unsupported return portals, refund methods, redelivery schedules, and claims of human routing.
+- An eligible return ANSWER had asked for an optional return reason. It now states the supported eligibility result and directs the customer to contact support because the published fixture does not specify the submission process.
 - A classifier could return an order ID that the customer had not supplied. The workflow now accepts IDs only from the message or optional field; no-ID and ambiguous-ID cases do not call the order lookup, and missing details are shown explicitly.
 - Failed Live requests were previously counted as zero-percent decision accuracy. The runner now reports accuracy and stability as unavailable when no decisions were returned, while still counting failed cases in the pass rate.
 
 ## Remaining limitations
 
-- The CLI golden-suite runner's `--live` option currently runs Gemini only; a full repeated Groq suite and Groq judge calibration have not been run. Gemini Live returned HTTP 429 in the latest smoke attempt.
+- The CLI golden-suite runner's `--live` option currently runs Gemini only; a full repeated Groq suite and Groq judge calibration have not been run. The targeted Groq audit was limited by HTTP 429 during the initial suite; the later targeted cases completed.
 - The Loom walkthrough remains with Lakshya, as requested.
 - Mock orders contain delivery dates but no delivery timestamps; a human must confirm the exact 48-hour damaged-item cutoff.
 - Repeated-complaint detection uses signals in the one current message; there is no conversation-history store.
